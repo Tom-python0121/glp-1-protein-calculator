@@ -1,0 +1,77 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Disclaimer",
+  description:
+    "The GLP-1 Protein Calculator is an educational reference. It is not medical advice and does not replace care from a qualified clinician or registered dietitian.",
+};
+
+export default function Disclaimer() {
+  return (
+    <>
+      <h1>Medical Disclaimer</h1>
+      <p className="lede">
+        This site is educational. It is not medical advice, it does not assess
+        your health, and it does not replace a conversation with a qualified
+        clinician or registered dietitian.
+      </p>
+
+      <section className="section" aria-labelledby="advice-heading">
+        <h2 id="advice-heading">Not medical advice</h2>
+        <div className="prose">
+          <p>
+            Nothing on this site is medical or nutritional advice, a diagnosis,
+            or a treatment plan. The reference it describes is a level that one
+            published review discusses for a group of people. It is not an
+            assessment of you, and it is not an instruction about what you
+            should eat.
+          </p>
+          <p>
+            Do not use this site to start, stop, or change a medication, a diet,
+            or a treatment. Decisions like these belong with a clinician or
+            registered dietitian who knows your medical history.
+          </p>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="screening-heading">
+        <h2 id="screening-heading">The five questions are not a screening</h2>
+        <div className="prose">
+          <p>
+            The questions on the calculator only check whether the tool fits
+            your situation. They are not a medical screening. Answering No to
+            all of them does not show that a protein level is safe or right for
+            you.
+          </p>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="emergency-heading">
+        <h2 id="emergency-heading">If you need medical help</h2>
+        <div className="prose">
+          <p>
+            This site cannot help in an emergency. If you think you may have a
+            medical problem, contact a qualified health professional. If you
+            feel unwell right now or think you may need urgent help, contact
+            local emergency services.
+          </p>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="source-heading">
+        <h2 id="source-heading">About the source</h2>
+        <div className="prose">
+          <p>
+            The level described here comes from one review article. The
+            quotations were compared with the published text by one person with
+            the help of AI, and they have not been reviewed by a medical
+            professional. The{" "}
+            <Link href="/how-it-works">how it works</Link> page gives the
+            citation and the limits of that source.
+          </p>
+        </div>
+      </section>
+    </>
+  );
+}
