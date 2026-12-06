@@ -1,0 +1,98 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Privacy",
+  description:
+    "What the GLP-1 Protein Calculator does with the weight and answers you enter, what the hosting provider records, and what this site does not do with data.",
+};
+
+export default function Privacy() {
+  return (
+    <>
+      <h1>Privacy</h1>
+      <p className="lede">
+        The weight and answers you type into the calculator stay on your device.
+        They are not sent to this site or saved by it. Loading the page itself
+        does involve a network request, which is described below.
+      </p>
+
+      <section className="section" aria-labelledby="calc-heading">
+        <h2 id="calc-heading">What you enter in the calculator</h2>
+        <div className="prose">
+          <p>
+            Your weight, your answers to the five questions, and the reference
+            are held only in the memory of the page while it is open. They are
+            not saved on your device, not placed in the address, and not sent to
+            a server.
+          </p>
+          <ul>
+            <li>The calculator does not send your entries anywhere.</li>
+            <li>
+              It does not write cookies, local storage, session storage, or the
+              address bar.
+            </li>
+            <li>
+              It does not include your entries in error reports or in usage
+              statistics.
+            </li>
+            <li>
+              When you reload or close the page, the entries are gone. A new
+              visit starts empty.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="restore-heading">
+        <h2 id="restore-heading">About your browser restoring form entries</h2>
+        <div className="prose">
+          <p>
+            Your browser can keep typed form values on its own, for example to
+            restore a tab you reopened. This site asks the browser not to do
+            that, but it does not control what your browser does. If you share a
+            device, check the weight field after reopening the page.
+          </p>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="host-heading">
+        <h2 id="host-heading">What the hosting provider records</h2>
+        <div className="prose">
+          <p>
+            The site is a set of static files. It has no server-side code and no
+            database of its own. The pages are served by a hosting provider, and
+            like any website, each visit produces a request that the provider
+            processes.
+          </p>
+          <p>
+            A standard request of this kind includes the network address the
+            request came from, the browser and device type, the page requested,
+            the time, and often the page you arrived from. The provider keeps
+            such records for a period it sets, mainly to deliver the page, to
+            protect the service, and to comply with law.
+          </p>
+          <p>
+            These records belong to the hosting provider, not to this site, and
+            they do not contain your weight or your answers.
+          </p>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="not-heading">
+        <h2 id="not-heading">What this site does not do</h2>
+        <div className="prose">
+          <p>
+            This site does not use Google Analytics or any other analytics or
+            advertising service. It does not load third-party fonts, does not
+            show ads, and does not set its own tracking cookies. It does not
+            ask for an email address and does not send newsletters.
+          </p>
+          <p>
+            This is a description of what the prototype does today. If that
+            changes, this page will be updated first.
+          </p>
+        </div>
+      </section>
+    </>
+  );
+}

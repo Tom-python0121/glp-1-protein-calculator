@@ -27,6 +27,9 @@
 !/eslint.config.mjs
 !/eslint.config.js
 !/.eslintrc.json
+!/vitest.config.mts
+!/vitest.config.ts
+!/AGENTS.md
 !/.prettierrc
 !/.prettierrc.*
 !/prettier.config.mjs
