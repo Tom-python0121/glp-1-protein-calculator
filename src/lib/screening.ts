@@ -80,7 +80,7 @@ export function invalidMessage(reason: "empty" | "format" | "range"): string {
   return INVALID_MESSAGES[reason];
 }
 
-// 排除项不等提交：只要某项答了 Yes 或 Not sure，就应立即显示转介说明
+// Exclusions do not wait for submit: any Yes or Not sure shows the referral immediately
 export function shouldShowReferral(answers: ScreeningAnswers): boolean {
   return referralsFor(answers).length > 0;
 }

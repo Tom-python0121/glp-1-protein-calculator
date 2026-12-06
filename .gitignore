@@ -1,5 +1,5 @@
-# 本文件夹同时是 Obsidian 笔记夹和公开仓库的根目录，默认忽略一切，
-# 只放行项目文件，避免内部笔记被推到公开仓库。
+# This folder is both an Obsidian vault folder and the root of a public repository.
+# Everything is ignored by default; only project files are allowlisted, so internal notes are never pushed.
 /*
 !/.gitignore
 !/docs/
@@ -45,7 +45,7 @@
 !/wrangler.toml
 !/wrangler.jsonc
 
-# 依赖与构建产物（即使出现在放行目录里也不提交）
+# Dependencies and build output (never committed, even inside allowlisted directories)
 node_modules/
 .next/
 out/
@@ -56,14 +56,14 @@ coverage/
 .cache/
 .next-static/
 
-# 环境变量与密钥
+# Environment variables and secrets
 .env
 .env.*
 !.env.example
 *.pem
 *.key
 
-# 编辑器与系统文件
+# Editor and OS files
 .obsidian/
 .trash/
 .vscode/*
@@ -75,7 +75,7 @@ Thumbs.db
 desktop.ini
 *.swp
 
-# 日志与临时文件
+# Logs and temporary files
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -86,7 +86,7 @@ pnpm-debug.log*
 .tmp-*
 .tmp/
 
-# Codex / AI 工具的本地配置
+# Local configuration for Codex and other AI tools
 .openai/
 .codex/
 .agents/
@@ -94,7 +94,7 @@ pnpm-debug.log*
 .windsurf/
 .cursor/
 
-# 测试产物
+# Test artifacts
 playwright-report/
 test-results/
 blob-report/

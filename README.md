@@ -1,119 +1,119 @@
 # GLP-1 Protein Calculator
 
-一个英文出海工具站的原型：解释「按体重估算的蛋白质摄入参考水平」是怎么算出来的、出处是哪篇综述、它有哪些局限。
+A prototype for an English-language consumer tool that explains how a weight-based protein intake reference level is calculated, which review it comes from, and what its limits are.
 
-当前是**原型阶段**：结果位显示 `— g/day` 和 `Prototype — reference calculation is not enabled.`，不向访客输出任何真实的健康数值。需求与上线门槛见 [docs/MVP-requirements-v1.0.md](docs/MVP-requirements-v1.0.md)。
+It is a **prototype**: the result slot shows `— g/day` and `Prototype — reference calculation is not enabled.`, and the site does not show visitors any real health numbers. Requirements and launch gates are in [docs/MVP-requirements-v1.0.md](docs/MVP-requirements-v1.0.md).
 
-## 技术栈
+## Tech stack
 
-- Next.js 16（App Router）+ React 19 + TypeScript
-- Tailwind CSS 4（通过 `@tailwindcss/turbopack` 接入）
-- Vitest（纯函数单元测试）
-- 静态导出（`output: "export"`），没有 API Routes、Server Actions 和数据库
+- Next.js 16 (App Router) + React 19 + TypeScript
+- Tailwind CSS 4 (via `@tailwindcss/turbopack`)
+- Vitest (unit tests for pure functions)
+- Static export (`output: "export"`) with no API routes, server actions or database
 
-## 本地运行
+## Local development
 
-需要 Node.js 22.12 或以上版本（由 ESLint 10 与 Vitest 5 的版本要求决定）。
+Requires Node.js 22.12 or later (set by the version requirements of ESLint 10 and Vitest 5).
 
 ```bash
 npm install
 npm run dev
 ```
 
-打开 http://localhost:3000 。
+Open http://localhost:3000.
 
-## 常用命令
+## Commands
 
-| 命令 | 作用 |
+| Command | What it does |
 |---|---|
-| `npm run dev` | 启动本地开发服务器 |
-| `npm run build` | 静态构建，产物在 `out/` |
-| `npm run lint` | 运行 ESLint |
-| `npm run typecheck` | 运行 TypeScript 类型检查 |
-| `npm test` | 运行单元测试 |
-| `npm run test:watch` | 监听模式运行测试 |
+| `npm run dev` | Start the local development server |
+| `npm run build` | Static build; output goes to `out/` |
+| `npm run lint` | Run ESLint |
+| `npm run typecheck` | Run the TypeScript type check |
+| `npm test` | Run the unit tests |
+| `npm run test:watch` | Run the unit tests in watch mode |
 
-## 静态构建与部署
+## Static build and deployment
 
 ```bash
 npm run build
 ```
 
-构建产物在 `out/` 目录，是一组纯静态文件，可以托管到任何静态托管服务。
+The build output is in `out/`. It is a set of plain static files that can be hosted on any static hosting service.
 
 ### Cloudflare Pages
 
-| 设置项 | 值 |
+| Setting | Value |
 |---|---|
-| 框架预设 | None（无） |
-| 构建命令 | `npm run build` |
-| 构建输出目录 | `out` |
-| Node.js 版本 | 22.12 或以上。当前构建镜像默认的版本已满足；如需指定，在仓库根目录加 `.node-version` 文件，或在后台设置环境变量 `NODE_VERSION` |
+| Framework preset | None |
+| Build command | `npm run build` |
+| Build output directory | `out` |
+| Node.js version | 22.12 or later. The default version on the current build image already satisfies this. To pin it, add a `.node-version` file at the repository root or set the `NODE_VERSION` environment variable in the dashboard. |
 
-先用 Cloudflare Pages 的默认网址（`*.pages.dev`）验收，不要一上来就绑定正式域名。
+Accept the site on the default Cloudflare Pages address (`*.pages.dev`) first. Do not attach a custom domain before that.
 
-## 页面
+## Pages
 
-| 路径 | 内容 |
+| Path | Content |
 |---|---|
-| `/` | 计算器（原型）、常见问题、来源说明 |
-| `/how-it-works` | 算法、来源原文引用、适用边界 |
-| `/about` | 这个站是什么、不是什么 |
-| `/contact` | 联系方式（尚未配置） |
-| `/privacy` | 隐私说明 |
-| `/terms` | 使用条款 |
-| `/disclaimer` | 医疗免责声明 |
+| `/` | Calculator (prototype), FAQ, source notes |
+| `/how-it-works` | The method, quotes from the source, and limits of use |
+| `/about` | What this site is and is not |
+| `/contact` | Contact details (not configured yet) |
+| `/privacy` | Privacy notes |
+| `/terms` | Terms of use |
+| `/disclaimer` | Medical disclaimer |
 
-## 目录结构
+## Project structure
 
 ```
 src/
-  app/            页面（每个子目录一个路由）
-  components/     计算器组件
-  lib/            纯函数：换算与参考计算、筛查逻辑
-tests/            单元测试
-docs/             需求文档
+  app/            Pages (one route per subdirectory)
+  components/     Calculator component
+  lib/            Pure functions: conversion and reference calculation, screening logic
+tests/            Unit tests
+docs/             Requirements document
 ```
 
-## 原型与正式版的区别
+## Prototype versus the released site
 
-原型阶段**故意不做**这些事，对应的需求条目通过验收后才启用：
+The prototype deliberately leaves these out. Each is enabled only after the matching requirement passes acceptance:
 
-- 结果位不显示真实数值（需求第 13 节的门槛尚未勾选）。
-- 启用真实数值前，必须在主数字旁补上需求 5.3 要求的「紧邻、不可折叠」说明。
-- 全站 `noindex`，没有正式域名、canonical 和 sitemap。
-- 联系页没有邮箱。
+- The result slot does not show real numbers (the gates in section 13 of the requirements are not checked yet).
+- Before real numbers are enabled, the "immediately adjacent, non-collapsible" note required by requirement 5.3 must be added next to the main number.
+- The whole site is `noindex` and has no custom domain, canonical URLs or sitemap.
+- The contact page has no email address.
 
-## 上线前的配置待办
+## Pre-launch checklist
 
-- [ ] 联系邮箱（`src/app/contact/page.tsx`）
-- [ ] 正式域名，以及各页的 canonical 和 `sitemap`
-- [ ] 把 `robots` 改为允许索引，并向 Google Search Console 提交
-- [ ] 隐私页补充托管服务商的名称与隐私政策链接
-- [ ] 条款、隐私、免责声明三页经过本人或法律人士审阅
-- [ ] 生产数值验收通过后，启用真实结果和需求 5.3 的紧邻说明
+- [ ] Contact email (`src/app/contact/page.tsx`)
+- [ ] Custom domain, plus canonical URLs and a sitemap for every page
+- [ ] Change `robots` to allow indexing and submit the site to Google Search Console
+- [ ] Name the hosting provider and link its privacy policy on the privacy page
+- [ ] Have the terms, privacy and disclaimer pages reviewed by the owner or a legal professional
+- [ ] After the production numbers pass acceptance, enable real results together with the requirement 5.3 note
 
-## 测试
+## Tests
 
 ```bash
 npm test
 ```
 
-测试覆盖两部分纯函数：
+The tests cover two pure-function modules:
 
-- `src/lib/protein.ts`：磅与千克的精确换算、技术校验范围、参考水平的计算
-- `src/lib/screening.ts`：五项筛查的组合逻辑
+- `src/lib/protein.ts`: exact lb/kg conversion, the technical validation range, and the reference-level calculation
+- `src/lib/screening.ts`: the combination logic of the five screening questions
 
-计算器组件的交互（校验提示、转介、占位结果、焦点管理）目前靠浏览器手动验证，还没有自动化测试。
+Interaction in the calculator component (validation messages, referrals, the placeholder result, focus management) is currently verified by hand in a browser and has no automated tests.
 
-## 关于仓库根目录
+## About the repository root
 
-这个目录同时是一个 Obsidian 笔记夹。`.gitignore` 采用**白名单**方式：默认忽略一切，只放行项目文件。新增需要提交的顶层文件或目录时，要在 `.gitignore` 里加一行 `!/路径`，否则不会进入仓库。
+This folder is also an Obsidian vault folder. `.gitignore` uses an **allowlist**: everything is ignored by default and only project files are un-ignored. When you add a top-level file or directory that should be committed, add a `!/path` line to `.gitignore`; otherwise it will not enter the repository.
 
-## 许可与来源
+## License and source
 
-内容来源是这篇开放获取综述（CC BY 4.0）：
+The content source is this open-access review (CC BY 4.0):
 
 Grosicki GJ, Dhurandhar NV, Unick JL, Arent SM, Thomas JG, Lofton H, Shepherd MC, Kiel J, Coleman C, Jonnalagadda SS. *Sculpting Success: The Importance of Diet and Physical Activity to Support Skeletal Muscle Health during Weight Loss with New Generation Anti-Obesity Medications.* Current Developments in Nutrition. 2024;8(11):104486. DOI [10.1016/j.cdnut.2024.104486](https://doi.org/10.1016/j.cdnut.2024.104486).
 
-代码本身还没有选定开源许可证。
+No open-source license has been chosen for the code yet.

@@ -74,14 +74,14 @@ export default function Calculator() {
     resultRef.current.focus({ preventScroll: true });
   }, [focusRequest]);
 
-  // 改体重或答案会让旧结果失效；排除项不等提交，直接显示转介说明
+  // Any edit invalidates a result already on screen; an exclusion shows its referral without waiting for submit
   function handleWeightChange(text: string) {
     setWeight(readWeight(text, unit));
     setSubmitted(false);
   }
 
-  // 有效体重：规范化数值（kg）不变，已显示的结果保持有效
-  // 空值或无效输入：文字原样保留，但按新单位重新判定
+  // Valid weight: the normalized kg value is unchanged, so a result on screen stays valid
+  // Empty or invalid: keep the typed text as is, but re-validate it against the new unit
   function handleUnitChange(nextUnit: Unit) {
     setUnit(nextUnit);
     setWeight((current) =>
@@ -107,7 +107,7 @@ export default function Calculator() {
     setFocusRequest((count) => count + 1);
   }
 
-  // 已显示转介说明时不再催填：工具对这组答案已有结论
+  // Once a referral is showing, stop nagging about missing fields: the tool already has its answer for these answers
   const showErrors = attempted && state.kind !== "excluded";
   const weightErrorMessage = !showErrors
     ? null
