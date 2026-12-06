@@ -160,7 +160,7 @@ a {
   color: var(--color-slate);
 }
 
-/* 计算器 */
+/* Calculator */
 
 .field {
   margin: 0 0 1.75rem;
@@ -417,7 +417,7 @@ input[type="radio"] {
   margin-bottom: 0.375rem;
 }
 
-/* 页脚 */
+/* Footer */
 
 .site-footer {
   margin-top: 3rem;

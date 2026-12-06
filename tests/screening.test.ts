@@ -25,78 +25,78 @@ const base = {
   submitted: true,
 };
 
-describe("筛查题目", () => {
-  it("共五项，编号 1 到 5", () => {
+describe("Screening questions", () => {
+  it("has five questions numbered 1 to 5", () => {
     expect(SCREENING_QUESTION_COUNT).toBe(5);
     expect(QUESTIONS.map((q) => q.id)).toEqual([1, 2, 3, 4, 5]);
   });
 
-  it("初始答案全部为空（无默认值）", () => {
+  it("starts with every answer empty (no defaults)", () => {
     expect(emptyAnswers()).toEqual([null, null, null, null, null]);
     expect(isComplete(emptyAnswers())).toBe(false);
   });
 });
 
-describe("完成度", () => {
-  it("部分未答时列出缺失项", () => {
+describe("Completeness", () => {
+  it("lists the missing answers when some are unanswered", () => {
     const answers: (Answer | null)[] = ["no", null, "no", null, null];
     expect(isComplete(answers)).toBe(false);
     expect(unansweredIndexes(answers)).toEqual([1, 3, 4]);
   });
 
-  it("全部回答后视为完成，包含 Not sure", () => {
+  it("treats every question as answered once all are answered, including Not sure", () => {
     expect(isComplete(["unsure", "no", "no", "no", "no"])).toBe(true);
   });
 });
 
-describe("转介分组", () => {
-  it("全 No 不触发任何转介", () => {
+describe("Referral groups", () => {
+  it("triggers no referral when every answer is No", () => {
     expect(referralsFor(ALL_NO)).toEqual([]);
   });
 
-  it("第 1–4 项任一 Yes 或 Not sure 触发 A", () => {
+  it("triggers A when any of questions 1-4 is Yes or Not sure", () => {
     for (let i = 0; i < 4; i++) {
       expect(referralsFor(answersWith(i, "yes"))).toEqual(["A"]);
       expect(referralsFor(answersWith(i, "unsure"))).toEqual(["A"]);
     }
   });
 
-  it("第 5 项 Yes 或 Not sure 触发 B", () => {
+  it("triggers B when question 5 is Yes or Not sure", () => {
     expect(referralsFor(answersWith(4, "yes"))).toEqual(["B"]);
     expect(referralsFor(answersWith(4, "unsure"))).toEqual(["B"]);
   });
 
-  it("两组同时触发时为 A 后接 B，不重复", () => {
+  it("returns A then B without duplicates when both groups trigger", () => {
     expect(referralsFor(["yes", "no", "unsure", "no", "yes"])).toEqual(["A", "B"]);
     expect(referralsFor(["no", "no", "no", "no", "unsure"])).toEqual(["B"]);
     expect(referralsFor(["unsure", "unsure", "unsure", "unsure", "unsure"])).toEqual(["A", "B"]);
   });
 });
 
-describe("状态推导", () => {
-  it("未提交且无输入时为 initial", () => {
+describe("State derivation", () => {
+  it("is initial when nothing is submitted and no weight is entered", () => {
     expect(deriveState({ ...base, rawWeight: "", submitted: false })).toEqual({ kind: "initial" });
   });
 
-  it("未提交但格式错误时立即提示 invalid", () => {
+  it("reports invalid immediately on a format error, before submit", () => {
     expect(deriveState({ ...base, rawWeight: "70abc", submitted: false })).toEqual({
       kind: "invalid",
       reason: "format",
     });
   });
 
-  it("提交时空输入为 invalid/empty", () => {
+  it("is invalid/empty when an empty weight is submitted", () => {
     expect(deriveState({ ...base, rawWeight: "  " })).toEqual({
       kind: "invalid",
       reason: "empty",
     });
   });
 
-  it("提交时超范围为 invalid/range，不产生结果", () => {
+  it("is invalid/range with no result when an out-of-range weight is submitted", () => {
     expect(deriveState({ ...base, rawWeight: "19" })).toEqual({ kind: "invalid", reason: "range" });
   });
 
-  it("筛查未全部回答时不产生结果，并指出未答项", () => {
+  it("produces no result and names the unanswered questions when screening is incomplete", () => {
     const answers: (Answer | null)[] = ["no", null, "no", "no", null];
     expect(deriveState({ ...base, answers })).toEqual({
       kind: "incomplete",
@@ -104,36 +104,36 @@ describe("状态推导", () => {
     });
   });
 
-  it("存在排除项时为 excluded，不产生结果数值", () => {
+  it("is excluded with no result number when an exclusion is present", () => {
     const state = deriveState({ ...base, answers: answersWith(2, "unsure") });
     expect(state).toEqual({ kind: "excluded", referrals: ["A"] });
     expect(state.kind === "excluded" && "weightKg" in state).toBe(false);
   });
 
-  it("输入有效且全 No 时为 prototype-result，携带规范化体重", () => {
+  it("is prototype-result carrying the normalized weight when input is valid and every answer is No", () => {
     expect(deriveState(base)).toEqual({ kind: "prototype-result", weightKg: 70 });
   });
 
-  it("lb 输入的 prototype-result 以 kg 保存规范化体重", () => {
+  it("stores the normalized weight in kg for a prototype-result from lb input", () => {
     const state = deriveState({ ...base, rawWeight: "150", unit: "lb" });
     expect(state.kind).toBe("prototype-result");
     expect(state.kind === "prototype-result" && state.weightKg).toBeCloseTo(68.0388555, 9);
   });
 
-  it("切换单位不改变规范化体重，也不产生新的估算", () => {
+  it("neither changes the normalized weight nor produces a new estimate when the unit is switched", () => {
     const kgState = deriveState(base);
     const lbRaw = String(70 / 0.45359237);
     const lbState = deriveState({ ...base, rawWeight: lbRaw, unit: "lb" });
     expect(kgState).toEqual(lbState);
   });
 
-  it("返回未回答状态后不再保留通过状态", () => {
+  it("drops the passing state once an answer is cleared", () => {
     const answers: (Answer | null)[] = [...ALL_NO];
     answers[3] = null;
     expect(deriveState({ ...base, answers }).kind).toBe("incomplete");
   });
 
-  it("提交前出现排除项时直接显示转介，不需要点击", () => {
+  it("shows the referral before submit without requiring a click when an exclusion appears", () => {
     const answers = answersWith(2, "unsure");
     expect(deriveState({ ...base, answers, submitted: false })).toEqual({
       kind: "excluded",
@@ -145,7 +145,7 @@ describe("状态推导", () => {
     });
   });
 
-  it("提交前有排除项时，体重为空或无效也不拦下转介", () => {
+  it("still shows the referral before submit when the weight is empty or invalid", () => {
     expect(deriveState({ ...base, rawWeight: "", answers: answersWith(0, "yes"), submitted: false }).kind).toBe(
       "excluded"
     );
@@ -154,17 +154,17 @@ describe("状态推导", () => {
     );
   });
 
-  it("排除项改回 No 后转介消失，旧结果不回显，需重新提交", () => {
+  it("removes the referral once an exclusion is changed back to No, and does not re-show the old result", () => {
     expect(deriveState({ ...base, answers: ALL_NO, submitted: false })).toEqual({ kind: "initial" });
   });
 
-  it("只切换单位时状态与规范化体重完全一致", () => {
+  it("keeps the state and normalized weight identical when only the unit is switched", () => {
     const kgState = deriveState(base);
     const lbRaw = String(70 / 0.45359237);
     expect(deriveState({ ...base, rawWeight: lbRaw, unit: "lb" })).toEqual(kgState);
   });
 
-  it("未提交且无排除项时，格式错误仍立即提示", () => {
+  it("still reports a format error immediately before submit when there is no exclusion", () => {
     expect(deriveState({ ...base, rawWeight: "70abc", submitted: false })).toEqual({
       kind: "invalid",
       reason: "format",
