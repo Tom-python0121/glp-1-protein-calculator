@@ -41,16 +41,21 @@ npm run build
 
 The build output is in `out/`. It is a set of plain static files that can be hosted on any static hosting service.
 
-### Cloudflare Pages
+### Cloudflare Workers
+
+The site is deployed as a Worker that serves static assets only. There is no Worker script: `wrangler.jsonc` points at the `out/` directory, turns unknown paths into the exported `404.html` page, and serves pages without a trailing slash.
 
 | Setting | Value |
 |---|---|
-| Framework preset | None |
+| Configuration file | `wrangler.jsonc` |
+| Root directory | leave empty |
 | Build command | `npm run build` |
-| Build output directory | `out` |
+| Deploy command | `npx wrangler deploy` |
 | Node.js version | 22.12 or later. The default version on the current build image already satisfies this. To pin it, add a `.node-version` file at the repository root or set the `NODE_VERSION` environment variable in the dashboard. |
 
-Accept the site on the default Cloudflare Pages address (`*.pages.dev`) first. Do not attach a custom domain before that.
+To check the deployment settings on your own machine without publishing, run `npx wrangler deploy --dry-run` after `npm run build`.
+
+Accept the site on the default Cloudflare Workers address (`*.workers.dev`) first. Do not attach a custom domain before that.
 
 ## Pages
 

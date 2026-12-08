@@ -1,0 +1,10 @@
+// Static site only: the exported `out/` directory is served as assets and there is no Worker script.
+{
+	"name": "glp-1-protein-calculator",
+	"compatibility_date": "2026-12-08",
+	"assets": {
+		"directory": "./out",
+		"not_found_handling": "404-page",
+		"html_handling": "auto-trailing-slash"
+	}
+}
