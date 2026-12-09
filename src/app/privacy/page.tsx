@@ -20,7 +20,7 @@ export default function Privacy() {
         <h2 id="calc-heading">What you enter in the calculator</h2>
         <div className="prose">
           <p>
-            Your weight, your answers to the five questions, and the reference
+            Your weight, your answers to the six questions, and the reference
             are held only in the memory of the page while it is open. They are
             not saved on your device, not placed in the address, and not sent to
             a server.
@@ -60,20 +60,28 @@ export default function Privacy() {
         <div className="prose">
           <p>
             The site is a set of static files. It has no server-side code and no
-            database of its own. The pages are served by a hosting provider, and
-            like any website, each visit produces a request that the provider
+            database of its own. The pages are served by Cloudflare, and like
+            any website, each visit produces a request that Cloudflare
             processes.
           </p>
           <p>
             A standard request of this kind includes the network address the
             request came from, the browser and device type, the page requested,
-            the time, and often the page you arrived from. The provider keeps
-            such records for a period it sets, mainly to deliver the page, to
-            protect the service, and to comply with law.
+            the time, and often the page you arrived from. Cloudflare keeps such
+            records for a period it sets, mainly to deliver the page, to protect
+            the service, and to comply with law.
           </p>
           <p>
-            These records belong to the hosting provider, not to this site, and
-            they do not contain your weight or your answers.
+            These records belong to Cloudflare, not to this site, and they do
+            not contain your weight or your answers. How Cloudflare handles
+            personal data is described in its own privacy policy:{" "}
+            <a
+              href="https://www.cloudflare.com/privacypolicy/"
+              rel="external"
+            >
+              www.cloudflare.com/privacypolicy
+            </a>
+            .
           </p>
         </div>
       </section>
@@ -88,7 +96,10 @@ export default function Privacy() {
             ask for an email address and does not send newsletters.
           </p>
           <p>
-            This is a description of what the prototype does today. If that
+            This is a description of what the site does today. If you write to
+            the contact address, your email is handled by the mail provider
+            behind that address, not by this site. Please do not include
+            personal or health information in it. If what the site does
             changes, this page will be updated first.
           </p>
         </div>

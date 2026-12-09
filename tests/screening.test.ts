@@ -2,20 +2,28 @@ import { describe, expect, it } from "vitest";
 import {
   deriveState,
   emptyAnswers,
+  invalidMessage,
   isComplete,
   QUESTIONS,
+  REFERRAL_TEXT,
   referralsFor,
   SCREENING_QUESTION_COUNT,
   unansweredIndexes,
   type Answer,
 } from "../src/lib/screening";
+import { formatDisplayGrams, referenceGrams } from "../src/lib/protein";
 
-const ALL_NO: Answer[] = ["no", "no", "no", "no", "no"];
+const ALL_NO: Answer[] = ["no", "no", "no", "no", "no", "no"];
 
 function answersWith(index: number, value: Answer): Answer[] {
   const answers = [...ALL_NO];
   answers[index] = value;
   return answers;
+}
+
+function displayedGramsFor(rawWeight: string, unit: "kg" | "lb"): unknown {
+  const state = deriveState({ ...base, rawWeight, unit });
+  return state.kind === "reference-result" ? formatDisplayGrams(referenceGrams(state.weightKg)) : state;
 }
 
 const base = {
@@ -26,26 +34,37 @@ const base = {
 };
 
 describe("Screening questions", () => {
-  it("has five questions numbered 1 to 5", () => {
-    expect(SCREENING_QUESTION_COUNT).toBe(5);
-    expect(QUESTIONS.map((q) => q.id)).toEqual([1, 2, 3, 4, 5]);
+  it("has six questions numbered 1 to 6", () => {
+    expect(SCREENING_QUESTION_COUNT).toBe(6);
+    expect(QUESTIONS.map((q) => q.id)).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+
+  it("asks about eating disorders, current or past, as the last question", () => {
+    expect(QUESTIONS[5].text).toBe("Do you have an eating disorder, or a history of one?");
+    expect(QUESTIONS[5].help).toBeTruthy();
   });
 
   it("starts with every answer empty (no defaults)", () => {
-    expect(emptyAnswers()).toEqual([null, null, null, null, null]);
+    expect(emptyAnswers()).toEqual([null, null, null, null, null, null]);
     expect(isComplete(emptyAnswers())).toBe(false);
   });
 });
 
 describe("Completeness", () => {
   it("lists the missing answers when some are unanswered", () => {
-    const answers: (Answer | null)[] = ["no", null, "no", null, null];
+    const answers: (Answer | null)[] = ["no", null, "no", null, null, "no"];
     expect(isComplete(answers)).toBe(false);
     expect(unansweredIndexes(answers)).toEqual([1, 3, 4]);
   });
 
+  it("does not pass while the eating disorder question is unanswered", () => {
+    const answers: (Answer | null)[] = ["no", "no", "no", "no", "no", null];
+    expect(isComplete(answers)).toBe(false);
+    expect(unansweredIndexes(answers)).toEqual([5]);
+  });
+
   it("treats every question as answered once all are answered, including Not sure", () => {
-    expect(isComplete(["unsure", "no", "no", "no", "no"])).toBe(true);
+    expect(isComplete(["unsure", "no", "no", "no", "no", "no"])).toBe(true);
   });
 });
 
@@ -66,10 +85,50 @@ describe("Referral groups", () => {
     expect(referralsFor(answersWith(4, "unsure"))).toEqual(["B"]);
   });
 
-  it("returns A then B without duplicates when both groups trigger", () => {
-    expect(referralsFor(["yes", "no", "unsure", "no", "yes"])).toEqual(["A", "B"]);
-    expect(referralsFor(["no", "no", "no", "no", "unsure"])).toEqual(["B"]);
-    expect(referralsFor(["unsure", "unsure", "unsure", "unsure", "unsure"])).toEqual(["A", "B"]);
+  it("triggers C when the eating disorder question is Yes or Not sure", () => {
+    expect(referralsFor(answersWith(5, "yes"))).toEqual(["C"]);
+    expect(referralsFor(answersWith(5, "unsure"))).toEqual(["C"]);
+  });
+
+  it("returns each triggered group once, in order A, B, C", () => {
+    expect(referralsFor(["yes", "no", "unsure", "no", "yes", "no"])).toEqual(["A", "B"]);
+    expect(referralsFor(["no", "no", "no", "no", "unsure", "no"])).toEqual(["B"]);
+    expect(referralsFor(["no", "no", "no", "no", "no", "yes"])).toEqual(["C"]);
+    expect(referralsFor(["no", "no", "no", "no", "yes", "yes"])).toEqual(["B", "C"]);
+    expect(referralsFor(["yes", "no", "no", "no", "no", "unsure"])).toEqual(["A", "C"]);
+    expect(referralsFor(["unsure", "unsure", "unsure", "unsure", "unsure", "unsure"])).toEqual([
+      "A",
+      "B",
+      "C",
+    ]);
+  });
+
+  it("names the eating disorder referral in its own message", () => {
+    expect(REFERRAL_TEXT.C).toMatch(/eating disorder/i);
+    expect(REFERRAL_TEXT.C).toMatch(/eating disorders specialist/);
+    expect(REFERRAL_TEXT.A).not.toMatch(/eating disorder/i);
+    expect(REFERRAL_TEXT.B).not.toMatch(/eating disorder/i);
+  });
+
+  it("never states a protein amount in a referral or an error message", () => {
+    const texts = [
+      ...Object.values(REFERRAL_TEXT),
+      invalidMessage("empty"),
+      invalidMessage("format"),
+      invalidMessage("range"),
+    ];
+    for (const text of texts) {
+      expect(text, text).not.toMatch(/\d\s*g\b/i);
+      expect(text, text).not.toMatch(/\d\s*(gram|protein)/i);
+    }
+  });
+
+  it("gives a range message that asks for professional advice and names accepted pounds", () => {
+    const message = invalidMessage("range");
+    expect(message).toMatch(/45 to 150 kg/);
+    expect(message).toMatch(/100 to 330 lb/);
+    expect(message).toMatch(/doctor or registered dietitian/);
+    expect(message).not.toMatch(/99 to 331/);
   });
 });
 
@@ -92,12 +151,43 @@ describe("State derivation", () => {
     });
   });
 
-  it("is invalid/range with no result when an out-of-range weight is submitted", () => {
-    expect(deriveState({ ...base, rawWeight: "19" })).toEqual({ kind: "invalid", reason: "range" });
+  it("is invalid/range with no result when a weight below the range is submitted", () => {
+    for (const rawWeight of ["44", "44.9"]) {
+      const state = deriveState({ ...base, rawWeight });
+      expect(state).toEqual({ kind: "invalid", reason: "range" });
+      expect("weightKg" in state).toBe(false);
+    }
+  });
+
+  it("is invalid/range with no result when a weight above the range is submitted", () => {
+    for (const rawWeight of ["151", "200"]) {
+      const state = deriveState({ ...base, rawWeight });
+      expect(state).toEqual({ kind: "invalid", reason: "range" });
+      expect("weightKg" in state).toBe(false);
+    }
+  });
+
+  it("is invalid/range before submit as well", () => {
+    expect(deriveState({ ...base, rawWeight: "44", submitted: false })).toEqual({
+      kind: "invalid",
+      reason: "range",
+    });
+  });
+
+  it("produces a result at both ends of the range, 45 kg and 150 kg", () => {
+    expect(deriveState({ ...base, rawWeight: "45" })).toEqual({ kind: "reference-result", weightKg: 45 });
+    expect(deriveState({ ...base, rawWeight: "150" })).toEqual({ kind: "reference-result", weightKg: 150 });
+  });
+
+  it("accepts 100 lb and 330 lb and rejects 99 lb and 331 lb", () => {
+    expect(deriveState({ ...base, rawWeight: "100", unit: "lb" })).toMatchObject({ kind: "reference-result" });
+    expect(deriveState({ ...base, rawWeight: "330", unit: "lb" })).toMatchObject({ kind: "reference-result" });
+    expect(deriveState({ ...base, rawWeight: "99", unit: "lb" })).toEqual({ kind: "invalid", reason: "range" });
+    expect(deriveState({ ...base, rawWeight: "331", unit: "lb" })).toEqual({ kind: "invalid", reason: "range" });
   });
 
   it("produces no result and names the unanswered questions when screening is incomplete", () => {
-    const answers: (Answer | null)[] = ["no", null, "no", "no", null];
+    const answers: (Answer | null)[] = ["no", null, "no", "no", null, "no"];
     expect(deriveState({ ...base, answers })).toEqual({
       kind: "incomplete",
       missing: [1, 4],
@@ -110,14 +200,40 @@ describe("State derivation", () => {
     expect(state.kind === "excluded" && "weightKg" in state).toBe(false);
   });
 
-  it("is prototype-result carrying the normalized weight when input is valid and every answer is No", () => {
-    expect(deriveState(base)).toEqual({ kind: "prototype-result", weightKg: 70 });
+  it("is excluded with no result number when the eating disorder answer is Yes or Not sure", () => {
+    for (const value of ["yes", "unsure"] as const) {
+      const state = deriveState({ ...base, answers: answersWith(5, value) });
+      expect(state).toEqual({ kind: "excluded", referrals: ["C"] });
+      expect("weightKg" in state).toBe(false);
+    }
   });
 
-  it("stores the normalized weight in kg for a prototype-result from lb input", () => {
+  it("is reference-result carrying the normalized weight when input is valid and every answer is No", () => {
+    expect(deriveState(base)).toEqual({ kind: "reference-result", weightKg: 70 });
+  });
+
+  it("displays 84 g for 70 kg, 120 g for 100 kg and 54 g and 180 g at the ends of the range", () => {
+    expect(displayedGramsFor("70", "kg")).toBe(84);
+    expect(displayedGramsFor("100", "kg")).toBe(120);
+    expect(displayedGramsFor("45", "kg")).toBe(54);
+    expect(displayedGramsFor("150", "kg")).toBe(180);
+  });
+
+  it("displays 82 g for 150 lb", () => {
+    expect(displayedGramsFor("150", "lb")).toBe(82);
+  });
+
+  it("displays no number while the eating disorder question is unanswered", () => {
+    const answers: (Answer | null)[] = ["no", "no", "no", "no", "no", null];
+    const state = deriveState({ ...base, answers });
+    expect(state).toEqual({ kind: "incomplete", missing: [5] });
+    expect("weightKg" in state).toBe(false);
+  });
+
+  it("stores the normalized weight in kg for a reference-result from lb input", () => {
     const state = deriveState({ ...base, rawWeight: "150", unit: "lb" });
-    expect(state.kind).toBe("prototype-result");
-    expect(state.kind === "prototype-result" && state.weightKg).toBeCloseTo(68.0388555, 9);
+    expect(state.kind).toBe("reference-result");
+    expect(state.kind === "reference-result" && state.weightKg).toBeCloseTo(68.0388555, 9);
   });
 
   it("neither changes the normalized weight nor produces a new estimate when the unit is switched", () => {
@@ -145,6 +261,15 @@ describe("State derivation", () => {
     });
   });
 
+  it("shows the eating disorder referral before submit as well", () => {
+    for (const value of ["yes", "unsure"] as const) {
+      expect(deriveState({ ...base, answers: answersWith(5, value), submitted: false })).toEqual({
+        kind: "excluded",
+        referrals: ["C"],
+      });
+    }
+  });
+
   it("still shows the referral before submit when the weight is empty or invalid", () => {
     expect(deriveState({ ...base, rawWeight: "", answers: answersWith(0, "yes"), submitted: false }).kind).toBe(
       "excluded"
@@ -154,14 +279,15 @@ describe("State derivation", () => {
     );
   });
 
-  it("removes the referral once an exclusion is changed back to No, and does not re-show the old result", () => {
-    expect(deriveState({ ...base, answers: ALL_NO, submitted: false })).toEqual({ kind: "initial" });
+  it("still shows the referral before submit when the weight is outside the range", () => {
+    expect(deriveState({ ...base, rawWeight: "44", answers: answersWith(5, "yes"), submitted: false })).toEqual({
+      kind: "excluded",
+      referrals: ["C"],
+    });
   });
 
-  it("keeps the state and normalized weight identical when only the unit is switched", () => {
-    const kgState = deriveState(base);
-    const lbRaw = String(70 / 0.45359237);
-    expect(deriveState({ ...base, rawWeight: lbRaw, unit: "lb" })).toEqual(kgState);
+  it("removes the referral once an exclusion is changed back to No, and does not re-show the old result", () => {
+    expect(deriveState({ ...base, answers: ALL_NO, submitted: false })).toEqual({ kind: "initial" });
   });
 
   it("still reports a format error immediately before submit when there is no exclusion", () => {

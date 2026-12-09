@@ -1,13 +1,13 @@
-import { parseWeight } from "./protein";
+import { parseWeight, WEIGHT_LIMITS_KG, WEIGHT_LIMITS_LB } from "./protein";
 import type { Unit } from "./protein";
 
-export const SCREENING_QUESTION_COUNT = 5;
+export const SCREENING_QUESTION_COUNT = 6;
 
 export type Answer = "yes" | "no" | "unsure";
 
 export type ScreeningAnswers = ReadonlyArray<Answer | null>;
 
-export type Referral = "A" | "B";
+export type Referral = "A" | "B" | "C";
 
 export const QUESTIONS: ReadonlyArray<{ id: number; text: string; help?: string }> = [
   { id: 1, text: "Are you under 19 years old?" },
@@ -24,11 +24,18 @@ export const QUESTIONS: ReadonlyArray<{ id: number; text: string; help?: string 
     help:
       "There is no specific calorie number to check against. If you are unsure, choose Not sure and speak with a qualified professional.",
   },
+  {
+    id: 6,
+    text: "Do you have an eating disorder, or a history of one?",
+    help:
+      "If you are unsure, choose Not sure. The referral this produces is a suggestion to speak with a specialist, not a diagnosis.",
+  },
 ];
 
 export const REFERRAL_TEXT: Record<Referral, string> = {
   A: "This tool is not designed for your situation based on the answers provided. Please discuss protein and fluid needs with your doctor or a registered dietitian.",
   B: "The review behind this reference discusses people who are not undergoing extreme calorie restriction. If you are severely restricting food intake, or are unsure, please discuss your needs with your doctor or a registered dietitian.",
+  C: "This tool is not designed for your situation based on the answers provided. A 2025 joint advisory from the American College of Lifestyle Medicine, the American Society for Nutrition, the Obesity Medicine Association, and The Obesity Society says that people who screen positive for an eating disorder, or have a history of one, should be referred to an obesity medicine specialist and an eating disorders specialist before starting GLP-1 medication. Please speak with your doctor about this.",
 };
 
 export function emptyAnswers(): (Answer | null)[] {
@@ -53,6 +60,7 @@ export function referralsFor(answers: ScreeningAnswers): Referral[] {
   const referrals: Referral[] = [];
   if (answers.slice(0, 4).some(isExcluded)) referrals.push("A");
   if (isExcluded(answers[4] ?? null)) referrals.push("B");
+  if (isExcluded(answers[5] ?? null)) referrals.push("C");
   return referrals;
 }
 
@@ -61,7 +69,7 @@ export type CalculatorState =
   | { kind: "invalid"; reason: "empty" | "format" | "range" }
   | { kind: "incomplete"; missing: number[] }
   | { kind: "excluded"; referrals: Referral[] }
-  | { kind: "prototype-result"; weightKg: number };
+  | { kind: "reference-result"; weightKg: number };
 
 export type CalculatorInput = {
   rawWeight: string;
@@ -73,7 +81,7 @@ export type CalculatorInput = {
 const INVALID_MESSAGES: Record<"empty" | "format" | "range", string> = {
   empty: "Enter your current weight to continue.",
   format: "Enter a plain number, for example 70 or 154.5.",
-  range: "Enter a valid weight within this prototype's supported input range.",
+  range: `This tool gives a reference only for weights from ${WEIGHT_LIMITS_KG.min} to ${WEIGHT_LIMITS_KG.max} kg (about ${WEIGHT_LIMITS_LB.min} to ${WEIGHT_LIMITS_LB.max} lb). Please ask a doctor or registered dietitian about protein intake for your weight.`,
 };
 
 export function invalidMessage(reason: "empty" | "format" | "range"): string {
@@ -102,5 +110,5 @@ export function deriveState(input: CalculatorInput): CalculatorState {
   if (!isComplete(input.answers)) return { kind: "incomplete", missing: unansweredIndexes(input.answers) };
   const referrals = referralsFor(input.answers);
   if (referrals.length > 0) return { kind: "excluded", referrals };
-  return { kind: "prototype-result", weightKg: parsed.kg };
+  return { kind: "reference-result", weightKg: parsed.kg };
 }

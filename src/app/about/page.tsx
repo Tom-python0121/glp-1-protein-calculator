@@ -12,7 +12,7 @@ export default function About() {
     <>
       <h1>About</h1>
       <p className="lede">
-        This is a small, independent prototype built by one person. It is not a
+        This is a small, independent site built by one person. It is not a
         clinic, a supplement company, or a medical organization, and no health
         professional has reviewed it.
       </p>
@@ -29,9 +29,9 @@ export default function About() {
           </p>
           <p>
             The site is built and maintained by an individual developer, not by
-            a company or a clinical team. It is currently a prototype: the
-            reference calculation is written and tested, but the result area
-            shows a placeholder instead of a number.
+            a company or a clinical team. It applies one published level to the
+            weight you enter. The level does not change with your age, how much
+            you exercise, or how much muscle you have.
           </p>
         </div>
       </section>
@@ -74,10 +74,12 @@ export default function About() {
         <h2 id="checked-heading">How the content is checked</h2>
         <div className="prose">
           <p>
-            Every statement about the source is checked against the open-access
-            full text of the review. That check was done with the help of AI and
-            has not been independently repeated. It is a reading of one paper,
-            not a medical review.
+            Statements about the source were compared with the open-access
+            full text of the review. That check was done with the help of AI on
+            6 December 2026, and a separate AI session repeated it on 9
+            December 2026. It has not been checked by an independent person or
+            a medical professional. It is a reading of one paper, not a medical
+            review.
           </p>
           <p>
             The{" "}

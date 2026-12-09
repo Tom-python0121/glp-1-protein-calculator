@@ -81,7 +81,7 @@ main.wrap {
   text-decoration: none;
 }
 
-.prototype-banner {
+.site-banner {
   margin: 0;
   padding: 0.625rem var(--spacing-gutter);
   background: var(--color-warn-bg);
@@ -400,8 +400,11 @@ input[type="radio"] {
 }
 
 .result-note {
-  color: var(--color-warn);
-  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+
+.result-limits {
+  color: var(--color-slate);
   font-size: 0.9375rem;
 }
 

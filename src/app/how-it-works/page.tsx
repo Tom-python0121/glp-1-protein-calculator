@@ -9,6 +9,7 @@ export const metadata: Metadata = {
 
 const REVIEW_URL = "https://pmc.ncbi.nlm.nih.gov/articles/PMC11609469/";
 const DOI_URL = "https://doi.org/10.1016/j.cdnut.2024.104486";
+const ADVISORY_URL = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12304835/";
 
 export default function HowItWorks() {
   return (
@@ -17,8 +18,6 @@ export default function HowItWorks() {
       <p className="lede">
         This page explains the arithmetic behind the reference, the published
         review it comes from, and what that review does and does not support.
-        The prototype does not show protein numbers yet, so everything here
-        describes the method rather than a result for you.
       </p>
 
       <section className="section" aria-labelledby="arithmetic-heading">
@@ -41,8 +40,9 @@ export default function HowItWorks() {
             not change when only the unit changes.
           </p>
           <p>
-            In this prototype the arithmetic exists only in the code and its
-            tests. The result area shows a placeholder instead of a number.
+            The reference is shown for weights from 45 to 150 kg, which is about
+            100 to 330 lb. For example, 70 kg gives 84 g/day and 150 lb gives 82
+            g/day.
           </p>
         </div>
       </section>
@@ -134,16 +134,35 @@ export default function HowItWorks() {
             diet.
           </p>
           <p>
-            The five questions on the{" "}
+            The six questions on the{" "}
             <Link href="/">calculator</Link> are a cautious boundary set by
             this tool. They are not a list taken from the review, and the review
             does not state a minimum age. Choosing No to every question does not
             confirm that the reference is safe or right for you.
           </p>
           <p>
-            This prototype accepts weights from 20 to 300 kg. That is a
-            technical limit used for testing. It is not a statement that the
-            reference is valid for every weight in that range.
+            One question has a source outside the review. A 2025 joint advisory
+            on nutrition during GLP-1 treatment, from the American College of
+            Lifestyle Medicine, the American Society for Nutrition, the Obesity
+            Medicine Association, and The Obesity Society, says that people who
+            screen positive for an eating disorder or have a history of one
+            should be seen by an obesity medicine specialist and an eating
+            disorders specialist before starting GLP-1 medication (Mozaffarian
+            D, Agarwal M, Aggarwal M, et al.{" "}
+            <cite>Nutritional priorities to support GLP-1 therapy for obesity</cite>
+            . Obesity. 2025;33(8):1475&ndash;1503.{" "}
+            <a href={ADVISORY_URL} rel="external">
+              read the full text at PubMed Central
+            </a>
+            ). That advisory is written for clinicians, and this site repeats
+            its referral step as the reason for showing no number.
+          </p>
+          <p>
+            The weight range of 45 to 150 kg is not stated in the review or in
+            that advisory. It is a boundary set by this site. The review gives
+            its level per kilogram of body weight and does not say which weights
+            it was studied in. Outside this range the tool shows no number and
+            asks you to speak with a doctor or registered dietitian.
           </p>
         </div>
       </section>
@@ -179,10 +198,21 @@ export default function HowItWorks() {
         <div className="prose">
           <p>
             The quotations on this page were compared with the open-access full
-            text of the review on 6 December 2026. That comparison was done by
-            one AI session and was not independently repeated. It has not been
-            reviewed by a medical professional, and it is not a medical review
-            of the source.
+            text of the review on 6 December 2026. On 9 December 2026 a second,
+            separate AI session compared them again with the same full text and
+            found them identical. Both comparisons were done by AI. Neither has
+            been reviewed by a medical professional, and neither is a medical
+            review of the source.
+          </p>
+          <p>
+            The second comparison also checked how the review attributes the
+            1.2 g/kg level. The review&rsquo;s own conclusion supports at least
+            1.2 g per kilogram of actual body weight, and that is the only level
+            this tool uses. The review also cites a 2021 paper for a range of
+            1.0 to 1.5 g per kilogram of actual body weight, but that paper
+            states its range per kilogram of ideal body weight, for people on a
+            very-low-calorie ketogenic diet. This tool therefore does not use
+            that range.
           </p>
           <p>
             The studies behind the review&rsquo;s 1.2 g/kg level were not

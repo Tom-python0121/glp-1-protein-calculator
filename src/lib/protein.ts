@@ -1,6 +1,7 @@
 const LB_TO_KG = 0.45359237;
-const MIN_WEIGHT_KG = 20;
-const MAX_WEIGHT_KG = 300;
+// Product boundary set by the site owner, not a range stated in the review. Outside it the tool shows no number.
+const MIN_WEIGHT_KG = 45;
+const MAX_WEIGHT_KG = 150;
 const PROTEIN_G_PER_KG = 1.2;
 
 export type Unit = "kg" | "lb";
@@ -48,3 +49,9 @@ export function formatWeightInput(kg: number, unit: Unit): string {
 }
 
 export const WEIGHT_LIMITS_KG = { min: MIN_WEIGHT_KG, max: MAX_WEIGHT_KG } as const;
+
+// Whole pounds that fall inside the kg limits, so a weight typed from the message is never rejected
+export const WEIGHT_LIMITS_LB = {
+  min: Math.ceil(kgToLb(MIN_WEIGHT_KG)),
+  max: Math.floor(kgToLb(MAX_WEIGHT_KG)),
+} as const;

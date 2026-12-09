@@ -7,23 +7,30 @@ export const metadata: Metadata = {
     "How to reach the maintainer of the GLP-1 Protein Calculator, and what this contact address can and cannot be used for.",
 };
 
+const CONTACT_EMAIL = "shixijun2021@gmail.com";
+
 export default function Contact() {
   return (
     <>
       <h1>Contact</h1>
       <p className="lede">
-        A contact address for this site has not been set up yet. This page will
-        be updated when one is available.
+        To report a mistake on this site or to ask a question about it, write
+        to the maintainer at{" "}
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
       </p>
 
-      <section className="section" aria-labelledby="status-heading">
-        <h2 id="status-heading">Contact is not available yet</h2>
+      <section className="section" aria-labelledby="use-heading">
+        <h2 id="use-heading">What the address is for</h2>
         <div className="prose">
           <p>
-            This site is an early prototype, and no public contact channel has
-            been configured. There is no email address, form, or social account
-            to write to at the moment. Please do not send personal or health
-            information anywhere on behalf of this site.
+            Use it to report an error in the text, a broken page, or a problem
+            with the calculator. Reports that say which page and which sentence
+            are the most helpful.
+          </p>
+          <p>
+            Please do not send personal or health information. The site has no
+            clinical staff, and email is not a secure way to share medical
+            details.
           </p>
         </div>
       </section>
@@ -32,11 +39,11 @@ export default function Contact() {
         <h2 id="medical-heading">Do not use this site for medical questions</h2>
         <div className="prose">
           <p>
-            Even when a contact channel exists, it will not be a way to ask for
-            medical advice. The site has no clinical staff. For questions about
-            your own protein intake, your medication, or your health, speak to a
-            clinician or registered dietitian. If you feel unwell or think you
-            may need urgent help, contact local emergency services.
+            This address is not a way to ask for medical advice. The site has
+            no clinical staff. For questions about your own protein intake,
+            your medication, or your health, speak to a clinician or registered
+            dietitian. If you feel unwell or think you may need urgent help,
+            contact local emergency services.
           </p>
         </div>
       </section>
@@ -47,9 +54,10 @@ export default function Contact() {
           <p>
             The quotations on the{" "}
             <Link href="/how-it-works">how it works</Link> page were compared
-            with the published review by one person, with the help of AI. Errors
-            are possible. Once a contact channel is available, reports of
-            mistakes will be welcome there.
+            with the published review with the help of AI, on 6 December 2026
+            and again in a separate AI session on 9 December 2026. No medical
+            professional has reviewed them. Errors are possible, and reports
+            are welcome.
           </p>
         </div>
       </section>

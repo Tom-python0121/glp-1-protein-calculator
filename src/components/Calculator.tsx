@@ -11,7 +11,13 @@ import {
   unansweredIndexes,
   type Answer,
 } from "@/lib/screening";
-import { formatWeightInput, parseWeight, type Unit } from "@/lib/protein";
+import {
+  formatDisplayGrams,
+  formatWeightInput,
+  parseWeight,
+  referenceGrams,
+  type Unit,
+} from "@/lib/protein";
 
 const UNIT_OPTIONS: ReadonlyArray<{ value: Unit; label: string }> = [
   { value: "lb", label: "lb" },
@@ -24,7 +30,11 @@ const ANSWER_OPTIONS: ReadonlyArray<{ value: Answer; label: string }> = [
   { value: "unsure", label: "Not sure" },
 ];
 
-const PROTOTYPE_NOTICE = "Prototype — reference calculation is not enabled.";
+const RESULT_LABEL = "Weight-based reference from a published review";
+const RESULT_NOTE =
+  "This is the result of applying a reference level discussed in one review to the weight entered. It is not your personal requirement or a minimum you must meet. The review's recommendation excludes extreme calorie restriction.";
+const RESULT_LIMITS =
+  "Using actual body weight may overestimate protein needs in people with overweight or obesity. Individual needs vary, and evidence specific to weight-loss medications remains limited. Discuss an appropriate intake with your clinician or registered dietitian.";
 const SHORT_DISCLAIMER =
   "This tool applies a reference level from one published review to the weight you enter. It is not medical advice, not a personal target, and not a substitute for care from a qualified clinician.";
 const MISSING_ANSWER_TEXT = "Required. Please choose an answer.";
@@ -227,11 +237,12 @@ export default function Calculator() {
             ))}
           </div>
         )}
-        {state.kind === "prototype-result" && (
+        {state.kind === "reference-result" && (
           <div className="result-card">
-            <p className="result-label">Weight-based reference</p>
-            <p className="result-value">— g/day</p>
-            <p className="result-note">{PROTOTYPE_NOTICE}</p>
+            <p className="result-label">{RESULT_LABEL}</p>
+            <p className="result-value">{formatDisplayGrams(referenceGrams(state.weightKg))} g/day</p>
+            <p className="result-note">{RESULT_NOTE}</p>
+            <p className="result-limits">{RESULT_LIMITS}</p>
           </div>
         )}
       </div>

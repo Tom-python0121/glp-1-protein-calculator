@@ -14,9 +14,14 @@ const FAQ_ITEMS = [
       "No. It applies a reference level discussed in one published review to the weight you enter. It is not your personal requirement, and it is not a minimum you must meet.",
   },
   {
-    question: "Why does the tool ask five questions before showing anything?",
+    question: "Why does the tool ask six questions before showing anything?",
     answer:
       "The reference comes from research that does not cover every situation. The questions check whether this tool fits yours. If any answer suggests it does not, the tool shows a referral message instead of a number.",
+  },
+  {
+    question: "Why is there a weight range?",
+    answer:
+      "The tool gives a reference for weights from 45 to 150 kg (about 100 to 330 lb). The review does not state a weight range, so this is a boundary set by this site, not a medical limit. Outside it, the tool shows no number. Please ask a doctor or registered dietitian instead.",
   },
   {
     question: "Does the calculator account for exercise or strength training?",
@@ -41,8 +46,9 @@ export default function Home() {
       <h1>GLP-1 Protein Calculator</h1>
       <p className="lede">
         A reference for protein intake while on GLP-1 medications, based on your
-        current weight. Enter a weight, answer five questions, and the tool
-        explains where the reference comes from and where it falls short.
+        current weight. Enter a weight, answer six questions, and the tool
+        shows the reference and explains where it comes from and where it falls
+        short.
       </p>
 
       <Calculator />
@@ -56,7 +62,7 @@ export default function Home() {
           with your clinician or registered dietitian.
         </p>
         <p>
-          The five questions above are not a complete medical screening. Answering
+          The six questions above are not a complete medical screening. Answering
           No to all of them does not confirm that a reference level is safe for
           you.
         </p>

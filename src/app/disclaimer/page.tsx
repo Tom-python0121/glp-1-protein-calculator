@@ -36,13 +36,19 @@ export default function Disclaimer() {
       </section>
 
       <section className="section" aria-labelledby="screening-heading">
-        <h2 id="screening-heading">The five questions are not a screening</h2>
+        <h2 id="screening-heading">The six questions are not a screening</h2>
         <div className="prose">
           <p>
             The questions on the calculator only check whether the tool fits
             your situation. They are not a medical screening. Answering No to
             all of them does not show that a protein level is safe or right for
             you.
+          </p>
+          <p>
+            The eating disorder question repeats a referral step from a 2025
+            joint advisory on nutrition during GLP-1 treatment. It is not a test
+            for an eating disorder. Answering Yes or Not sure only means that
+            this tool shows a referral instead of a number.
           </p>
         </div>
       </section>
@@ -64,8 +70,9 @@ export default function Disclaimer() {
         <div className="prose">
           <p>
             The level described here comes from one review article. The
-            quotations were compared with the published text by one person with
-            the help of AI, and they have not been reviewed by a medical
+            quotations were compared with the published text with the help of
+            AI, on 6 December 2026 and again in a separate AI session on 9
+            December 2026. They have not been reviewed by a medical
             professional. The{" "}
             <Link href="/how-it-works">how it works</Link> page gives the
             citation and the limits of that source.

@@ -46,9 +46,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <p className="prototype-banner" role="note">
-          Prototype. The reference calculation is not enabled yet, so this tool
-          does not show protein numbers.
+        <p className="site-banner" role="note">
+          Educational reference only. This tool applies one level from a
+          published review to the weight you enter. It is not medical advice and
+          has not been reviewed by a medical professional.
         </p>
 
         <main id="main" className="wrap">

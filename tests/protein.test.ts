@@ -7,6 +7,7 @@ import {
   parseWeight,
   referenceGrams,
   WEIGHT_LIMITS_KG,
+  WEIGHT_LIMITS_LB,
 } from "../src/lib/protein";
 
 const TOLERANCE = 1e-9;
@@ -18,7 +19,7 @@ describe("Unit conversion", () => {
   });
 
   it("round-trips kg and lb without changing the normalized weight", () => {
-    for (const kg of [20, 45.5, 68.0388555, 100, 136.5, 300]) {
+    for (const kg of [45, 45.5, 68.0388555, 100, 136.5, 150]) {
       expect(kgToLb(kg) * 0.45359237).toBeCloseTo(kg, 9);
     }
   });
@@ -72,34 +73,49 @@ describe("Weight input parsing", () => {
     }
   });
 
-  it("rejects zero, negative values and values outside the technical range", () => {
+  it("rejects zero and weights outside the supported range", () => {
     expect(parseWeight("0", "kg")).toEqual({ ok: false, reason: "range" });
     expect(parseWeight("0.0", "kg")).toEqual({ ok: false, reason: "range" });
-    expect(parseWeight("19.999", "kg")).toEqual({ ok: false, reason: "range" });
-    expect(parseWeight("300.001", "kg")).toEqual({ ok: false, reason: "range" });
+    expect(parseWeight("44.999", "kg")).toEqual({ ok: false, reason: "range" });
+    expect(parseWeight("150.001", "kg")).toEqual({ ok: false, reason: "range" });
   });
 
-  it("accepts the boundary values of the technical range", () => {
-    expect(parseWeight("20", "kg")).toEqual({ ok: true, kg: 20 });
-    expect(parseWeight("300", "kg")).toEqual({ ok: true, kg: 300 });
-    const lbMin = parseWeight(String(20 / 0.45359237), "lb");
-    expect(lbMin.ok && lbMin.kg).toBeCloseTo(20, 9);
+  it("accepts both ends of the supported range", () => {
+    expect(parseWeight("45", "kg")).toEqual({ ok: true, kg: 45 });
+    expect(parseWeight("150", "kg")).toEqual({ ok: true, kg: 150 });
+    // 45 kg is about 99.2 lb, so pounds near the lower limit are judged after conversion
+    expect(parseWeight("99.21", "lb").ok).toBe(true);
+    expect(parseWeight("99.20", "lb")).toEqual({ ok: false, reason: "range" });
   });
 
   it("converts lb input with the exact constant before checking the range", () => {
-    // 44 lb is about 19.958 kg, below the lower limit
-    expect(parseWeight("44", "lb")).toEqual({ ok: false, reason: "range" });
-    // 661 lb is about 299.825 kg, within the upper limit
-    const result = parseWeight("661", "lb");
-    expect(result.ok && result.kg).toBeCloseTo(299.82455657, 8);
+    // 99 lb is about 44.906 kg, below the lower limit
+    expect(parseWeight("99", "lb")).toEqual({ ok: false, reason: "range" });
+    // 100 lb is about 45.359 kg, within the limits
+    const low = parseWeight("100", "lb");
+    expect(low.ok && low.kg).toBeCloseTo(45.359237, 8);
+    // 330 lb is about 149.685 kg, within the limits
+    const high = parseWeight("330", "lb");
+    expect(high.ok && high.kg).toBeCloseTo(149.6854821, 7);
+    // 331 lb is about 150.139 kg, above the upper limit
+    expect(parseWeight("331", "lb")).toEqual({ ok: false, reason: "range" });
   });
 
-  it("reports range errors separately from format errors", () => {
-    expect(WEIGHT_LIMITS_KG).toEqual({ min: 20, max: 300 });
+  it("publishes the supported range in kg and in whole pounds", () => {
+    expect(WEIGHT_LIMITS_KG).toEqual({ min: 45, max: 150 });
+    expect(WEIGHT_LIMITS_LB).toEqual({ min: 100, max: 330 });
+  });
+
+  it("names only whole pounds that are accepted when typed in", () => {
+    // The range is checked in kg, so a pound value named in a message must not be rejected
+    expect(parseWeight(String(WEIGHT_LIMITS_LB.min), "lb").ok).toBe(true);
+    expect(parseWeight(String(WEIGHT_LIMITS_LB.max), "lb").ok).toBe(true);
+    expect(parseWeight(String(WEIGHT_LIMITS_LB.min - 1), "lb")).toEqual({ ok: false, reason: "range" });
+    expect(parseWeight(String(WEIGHT_LIMITS_LB.max + 1), "lb")).toEqual({ ok: false, reason: "range" });
   });
 });
 
-describe("Candidate arithmetic (development tests only, not approved for display)", () => {
+describe("Reference arithmetic", () => {
   it("gives the reference amount for 70 kg and 100 kg", () => {
     expect(formatDisplayGrams(referenceGrams(70))).toBe(84);
     expect(formatDisplayGrams(referenceGrams(100))).toBe(120);
@@ -112,8 +128,8 @@ describe("Candidate arithmetic (development tests only, not approved for display
     expect(parsed.ok && formatDisplayGrams(referenceGrams(parsed.kg))).toBe(82);
   });
 
-  it("only does arithmetic at the ends of the technical range, without asserting suitability", () => {
-    expect(formatDisplayGrams(referenceGrams(20))).toBe(24);
-    expect(formatDisplayGrams(referenceGrams(300))).toBe(360);
+  it("gives a reference amount at both ends of the supported range", () => {
+    expect(formatDisplayGrams(referenceGrams(45))).toBe(54);
+    expect(formatDisplayGrams(referenceGrams(150))).toBe(180);
   });
 });

@@ -1,8 +1,10 @@
 # GLP-1 Protein Calculator
 
-A prototype for an English-language consumer tool that explains how a weight-based protein intake reference level is calculated, which review it comes from, and what its limits are.
+An English-language consumer tool that explains how a weight-based protein intake reference level is calculated, which review it comes from, and what its limits are.
 
-It is a **prototype**: the result slot shows `— g/day` and `Prototype — reference calculation is not enabled.`, and the site does not show visitors any real health numbers. Requirements and launch gates are in [docs/MVP-requirements-v1.0.md](docs/MVP-requirements-v1.0.md).
+The result shows one reference level from a published review (1.2 g per kg of actual body weight) for weights from 45 to 150 kg. It is not a personal requirement and not medical advice, and nothing on the site has been reviewed by a medical professional.
+
+Status (10 December 2026): real results are enabled. The owner accepted them in a local browser and authorized the push to `main`, which triggers a new deployment. The unit tests (56), lint, type check and static build pass. Requirements and launch gates are in [docs/MVP-requirements-v1.0.md](docs/MVP-requirements-v1.0.md) (in Chinese).
 
 ## Tech stack
 
@@ -61,11 +63,11 @@ Accept the site on the default Cloudflare Workers address (`*.workers.dev`) firs
 
 | Path | Content |
 |---|---|
-| `/` | Calculator (prototype), FAQ, source notes |
+| `/` | Calculator (six screening questions and the reference result), FAQ, source notes |
 | `/how-it-works` | The method, quotes from the source, and limits of use |
 | `/about` | What this site is and is not |
-| `/contact` | Contact details (not configured yet) |
-| `/privacy` | Privacy notes |
+| `/contact` | Contact email and what it can and cannot be used for |
+| `/privacy` | Privacy notes, including what the hosting provider (Cloudflare) records |
 | `/terms` | Terms of use |
 | `/disclaimer` | Medical disclaimer |
 
@@ -80,23 +82,29 @@ tests/            Unit tests
 docs/             Requirements document
 ```
 
-## Prototype versus the released site
+## Before the site is public
 
-The prototype deliberately leaves these out. Each is enabled only after the matching requirement passes acceptance:
+The changes below were accepted by the owner on 10 December 2026. They are live once the deployment of the push to `main` has finished:
 
-- The result slot does not show real numbers (the gates in section 13 of the requirements are not checked yet).
-- Before real numbers are enabled, the "immediately adjacent, non-collapsible" note required by requirement 5.3 must be added next to the main number.
+- Real results are enabled: the result card shows the reference amount next to the note required by requirement 5.3.
+- Weights outside 45 to 150 kg get a separate message that asks for professional advice and shows no number. This range is a boundary set by the site owner, not a range stated in the review.
+- The screening has a sixth question about eating disorders (current or past history).
+
+Still open, and decided separately by the owner:
+
 - The whole site is `noindex` and has no custom domain, canonical URLs or sitemap.
-- The contact page has no email address.
+- Have the terms, privacy and disclaimer pages reviewed by the owner or a legal professional.
 
 ## Pre-launch checklist
 
-- [ ] Contact email (`src/app/contact/page.tsx`)
+- [x] Contact email (`src/app/contact/page.tsx`)
 - [ ] Custom domain, plus canonical URLs and a sitemap for every page
 - [ ] Change `robots` to allow indexing and submit the site to Google Search Console
-- [ ] Name the hosting provider and link its privacy policy on the privacy page
+- [x] Name the hosting provider and link its privacy policy on the privacy page
 - [ ] Have the terms, privacy and disclaimer pages reviewed by the owner or a legal professional
-- [ ] After the production numbers pass acceptance, enable real results together with the requirement 5.3 note
+- [x] Run the unit tests, lint, type check and build after the 9 December 2026 changes (10 December 2026: 56 tests pass, lint has 0 errors, type check and build pass)
+- [x] Owner accepts the real results in a local browser, together with the requirement 5.3 note and the weight range message (10 December 2026)
+- [x] Owner authorizes the push to `main` that publishes the real results (10 December 2026)
 
 ## Tests
 
@@ -106,10 +114,10 @@ npm test
 
 The tests cover two pure-function modules:
 
-- `src/lib/protein.ts`: exact lb/kg conversion, the technical validation range, and the reference-level calculation
-- `src/lib/screening.ts`: the combination logic of the five screening questions
+- `src/lib/protein.ts`: exact lb/kg conversion, the supported weight range (45 to 150 kg, both ends included), and the reference-level calculation
+- `src/lib/screening.ts`: the combination logic of the six screening questions
 
-Interaction in the calculator component (validation messages, referrals, the placeholder result, focus management) is currently verified by hand in a browser and has no automated tests.
+Interaction in the calculator component (validation messages, referrals, the result card, focus management) is verified by hand in a browser and has no automated tests.
 
 ## About the repository root
 

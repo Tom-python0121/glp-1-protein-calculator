@@ -30,9 +30,10 @@ export default function Terms() {
             professional.
           </p>
           <p>
-            In its current version the site is a prototype. It does not show a
-            protein number. Anything it displays may change or be removed
-            without notice.
+            The site shows one reference level that a published review
+            discusses. It is not your personal requirement, and it is not a
+            minimum you must meet. Anything the site displays may change or be
+            removed without notice.
           </p>
         </div>
       </section>
@@ -81,9 +82,9 @@ export default function Terms() {
             These terms may be updated as the site changes. The date of the last
             change appears at the end of this page. The{" "}
             <Link href="/contact">contact</Link> page explains how to reach the
-            operator, once a contact channel is available.
+            operator.
           </p>
-          <p>Last updated: 6 December 2026.</p>
+          <p>Last updated: 9 December 2026.</p>
         </div>
       </section>
     </>
