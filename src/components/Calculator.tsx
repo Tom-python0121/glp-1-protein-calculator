@@ -13,6 +13,7 @@ import {
 } from "@/lib/screening";
 import {
   formatWeightInput,
+  lbToKg,
   parseWeight,
   workingLine,
   type Unit,
@@ -39,6 +40,14 @@ const SHORT_DISCLAIMER =
 const MISSING_ANSWER_TEXT = "Required. Please choose an answer.";
 const MISSING_ANSWER_SUMMARY =
   "Please answer every question before viewing the reference.";
+const PRIVACY_NOTE =
+  "No email or sign-up. Your weight and answers are not sent to a server.";
+
+// Static example beside the weight field; each figure comes from the same working line as a real result
+const EXAMPLES: Record<Unit, { entered: string; grams: number }> = {
+  lb: workingLine("150", "lb", lbToKg(150)),
+  kg: workingLine("70", "kg", 70),
+};
 
 type Step = "weight" | "screening";
 
@@ -168,7 +177,7 @@ export default function Calculator() {
   return (
     <form onSubmit={handleSubmit} noValidate autoComplete="off" className="calculator">
       {step === "weight" && (
-        <div className="field">
+        <div className="field field-weight">
           <label htmlFor={weightId} className="legend">
             Your current weight
           </label>
@@ -203,14 +212,30 @@ export default function Calculator() {
               ))}
             </fieldset>
           </div>
-          <button type="submit" className="button">
-            Answer six questions
-          </button>
-          {weightErrorMessage && (
-            <p id={`${weightId}-error`} className="message message-error" role="alert">
-              {weightErrorMessage}
-            </p>
-          )}
+          <p className="example-card">
+            <span className="example-label">Example only</span>
+            <span className="example-line">
+              {EXAMPLES[unit].entered}{" "}
+              <span aria-hidden="true">→</span>{" "}
+              <span className="sr-only">gives</span>
+              {EXAMPLES[unit].grams} g/day
+            </span>
+          </p>
+          <div className="weight-actions">
+            <button type="submit" className="button">
+              Check &amp; see my reference
+            </button>
+            {weightErrorMessage && (
+              <p
+                id={`${weightId}-error`}
+                className="message message-error"
+                role="alert"
+              >
+                {weightErrorMessage}
+              </p>
+            )}
+            <p className="privacy-note">{PRIVACY_NOTE}</p>
+          </div>
         </div>
       )}
 
@@ -229,10 +254,17 @@ export default function Calculator() {
               const isMissing = missing.includes(index);
               return (
                 <div key={question.id} className="question">
-                  <p id={`${name}-label`} className="question-text">
-                    {question.text}
-                  </p>
-                  {question.help && <p className="question-help">{question.help}</p>}
+                  <div className="question-heading">
+                    <p id={`${name}-label`} className="question-text">
+                      {question.text}
+                    </p>
+                    {question.help && (
+                      <details className="question-why">
+                        <summary>Why we ask</summary>
+                        <p>{question.help}</p>
+                      </details>
+                    )}
+                  </div>
                   <div
                     role="radiogroup"
                     aria-labelledby={`${name}-label`}

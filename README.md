@@ -4,7 +4,7 @@ An English-language consumer tool that explains how a weight-based protein intak
 
 The result shows one reference level from a published review (1.2 g per kg of actual body weight) for weights from 45 to 150 kg. It is not a personal requirement and not medical advice, and nothing on the site has been reviewed by a medical professional.
 
-Status (10 December 2026): real results are enabled and deployed. The owner accepted them in a local browser and authorized the push to `main`. A layout revision of the same day (two-step questions, a working line in the result card, the calculator in a card) was accepted by the owner in a local browser on 11 December 2026, and the owner authorized its push to `main`. The unit tests (66), lint, type check and static build pass. Requirements and launch gates are in [docs/MVP-requirements-v1.0.md](docs/MVP-requirements-v1.0.md) (in Chinese).
+Status (10 December 2026): real results are enabled and deployed. The owner accepted them in a local browser and authorized the push to `main`. A layout revision of the same day (two-step questions, a working line in the result card, the calculator in a card) was accepted by the owner in a local browser on 11 December 2026, and the owner authorized its push to `main`. A further local revision of 11 December 2026 (aimed at the click-through rate: a clearer introduction, share preview tags, an example card and a privacy note beside the weight field, a new name for the first button, a tighter layout for the six questions, and a dark result card) was accepted by the owner in a local browser on 11 December 2026 and has been committed locally. It has not been pushed, so it is not live yet. The unit tests (66), lint, type check and static build pass. Requirements and launch gates are in [docs/MVP-requirements-v1.0.md](docs/MVP-requirements-v1.0.md) (in Chinese).
 
 ## Tech stack
 
@@ -63,7 +63,7 @@ Accept the site on the default Cloudflare Workers address (`*.workers.dev`) firs
 
 | Path | Content |
 |---|---|
-| `/` | Calculator (weight, then six screening questions, then the reference result with its working line), FAQ, source notes |
+| `/` | Calculator (weight, then six screening questions, then the reference result with its working line), FAQ, source notes. The first step shows a static example (`150 lb → 82 g/day`, or `70 kg → 84 g/day` when kg is selected) marked `Example only` and a one-line privacy note under the button. |
 | `/how-it-works` | The method, quotes from the source, and limits of use |
 | `/about` | What this site is and is not |
 | `/contact` | Contact email and what it can and cannot be used for |
@@ -84,12 +84,18 @@ docs/             Requirements document
 
 ## Before the site is public
 
-The changes below were accepted by the owner, on 10 December 2026 for the real results and on 11 December 2026 for the layout revision. Each is live once the deployment of its push to `main` has finished:
+The changes below were accepted by the owner: on 10 December 2026 for the real results, and on 11 December 2026 for the layout revision and the click-through revision. The real results and the layout revision are live. The click-through revision is committed but has not been pushed, so it is not live yet:
 
 - Real results are enabled: the result card shows the reference amount next to the note required by requirement 5.3.
 - The calculator asks for the weight first and shows the six screening questions only after a valid weight is entered. The result card shows the sum behind the number (for example `150 lb ≈ 68 kg`, then `68 kg × 1.2 = 82 g/day`).
 - Weights outside 45 to 150 kg get a separate message that asks for professional advice and shows no number. This range is a boundary set by the site owner, not a range stated in the review.
 - The screening has a sixth question about eating disorders (current or past history).
+- Click-through revision of 11 December 2026, accepted by the owner and committed locally, not yet pushed:
+  - The introduction and the meta description say what the visitor gets: `Eating smaller portions on a GLP-1 medication? Check a research-based daily protein reference for your body weight.` The share preview (`og:title`, `og:description`, `og:type`, `og:site_name`) is generated from the page title and description. There is no preview image and no `og:url`.
+  - The first button is named `Check & see my reference` (was `Answer six questions`). Under it is the note `No email or sign-up. Your weight and answers are not sent to a server.`
+  - The first step shows a static example card marked `Example only`: `150 lb → 82 g/day`, or `70 kg → 84 g/day` when kg is selected. Its figures come from the same working line as a real result.
+  - The six questions keep their wording, answer options and referral rule. Only the layout is tighter, and the explanations of questions 5 and 6 sit inside a collapsed `Why we ask` disclosure.
+  - The result card has a dark green background with white text and is the only dark area on the page.
 
 Still open, and decided separately by the owner:
 
@@ -108,6 +114,9 @@ Still open, and decided separately by the owner:
 - [x] Owner authorizes the push to `main` that publishes the real results (10 December 2026)
 - [x] Run the unit tests, lint, type check and build after the layout revision (11 December 2026: 66 tests pass, lint has 0 errors, type check and build pass)
 - [x] Owner authorizes the push to `main` that publishes the layout revision (11 December 2026)
+- [x] Owner accepts the click-through revision in a local browser (11 December 2026)
+- [x] Owner authorizes the commit of the click-through revision (11 December 2026)
+- [ ] Owner authorizes the push to `main` that publishes the click-through revision
 
 ## Tests
 

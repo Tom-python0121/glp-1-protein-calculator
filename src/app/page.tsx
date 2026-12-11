@@ -4,7 +4,7 @@ import Calculator from "@/components/Calculator";
 
 export const metadata: Metadata = {
   description:
-    "A weight-based protein intake reference for adults using GLP-1 weight-loss medications. Enter your weight, answer a short screening, and see how the reference is derived.",
+    "Eating smaller portions on a GLP-1 medication? Check a research-based daily protein reference for your body weight.",
 };
 
 const FAQ_ITEMS = [
@@ -50,10 +50,8 @@ export default function Home() {
         been reviewed by a medical professional.
       </p>
       <p className="lede">
-        A reference for protein intake while on GLP-1 medications, based on your
-        current weight. Enter a weight, answer six questions, and the tool
-        shows the reference and explains where it comes from and where it falls
-        short.
+        Eating smaller portions on a GLP-1 medication? Check a research-based
+        daily protein reference for your body weight.
       </p>
 
       <Calculator />

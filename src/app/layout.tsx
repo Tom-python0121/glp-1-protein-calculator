@@ -10,6 +10,10 @@ export const metadata: Metadata = {
   },
   description:
     "An educational reference tool that explains how a weight-based protein intake level for adults using GLP-1 weight-loss medications is derived, where it comes from, and where it falls short.",
+  openGraph: {
+    type: "website",
+    siteName: "GLP-1 Protein Calculator",
+  },
   robots: {
     index: false,
     follow: false,
