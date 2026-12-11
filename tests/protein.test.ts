@@ -8,6 +8,7 @@ import {
   referenceGrams,
   WEIGHT_LIMITS_KG,
   WEIGHT_LIMITS_LB,
+  workingLine,
 } from "../src/lib/protein";
 
 const TOLERANCE = 1e-9;
@@ -131,5 +132,98 @@ describe("Reference arithmetic", () => {
   it("gives a reference amount at both ends of the supported range", () => {
     expect(formatDisplayGrams(referenceGrams(45))).toBe(54);
     expect(formatDisplayGrams(referenceGrams(150))).toBe(180);
+  });
+});
+
+describe("Working line", () => {
+  it("names the entered weight and its kg equivalent for lb input", () => {
+    expect(workingLine("150", "lb", lbToKg(150))).toEqual({
+      entered: "150 lb",
+      kg: "68",
+      grams: 82,
+    });
+  });
+
+  it("omits the conversion when the weight was entered in kg", () => {
+    expect(workingLine("70", "kg", 70)).toEqual({
+      entered: "70 kg",
+      kg: "70",
+      grams: 84,
+    });
+  });
+
+  it("adds a decimal after a switch from lb to kg when the rounded kg in the box gives another number", () => {
+    // 155.25 lb is 70.4202154 kg and gives 85 g; after the switch the box shows 70.4, and 70.4 x 1.2 displays as 84
+    const line = workingLine("70.4", "kg", lbToKg(155.25));
+    expect(line).toEqual({ entered: "70.4 kg", kg: "70.42", grams: 85 });
+  });
+
+  it("keeps the sum true after a switch from lb to kg, with no more than two decimals", () => {
+    // After the switch the box shows the kg rounded to one decimal, while the reference still uses the exact weight
+    for (let lb100 = 9921; lb100 <= 33070; lb100 += 1) {
+      const lb = lb100 / 100;
+      const kg = lbToKg(lb);
+      const shown = formatWeightInput(kg, "kg");
+      const line = workingLine(shown, "kg", kg);
+      const message = `${lb} lb switched to ${shown} kg, shown as ${line.kg}, reference ${line.grams} g`;
+      expect(formatDisplayGrams(referenceGrams(Number(line.kg))), message).toBe(line.grams);
+      expect(line.kg.split(".")[1]?.length ?? 0, message).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it("shows the entered weight as typed, without padding or added precision", () => {
+    expect(workingLine("154.5", "lb", lbToKg(154.5)).entered).toBe("154.5 lb");
+    expect(workingLine("070.", "kg", 70).entered).toBe("70 kg");
+    expect(workingLine("70.555", "kg", 70.555)).toMatchObject({ entered: "70.555 kg", kg: "70.555" });
+  });
+
+  it("adds decimals to the kg figure only until the sum shown gives the displayed grams", () => {
+    // 150 lb is 68.0388555 kg and 68 x 1.2 is 81.6, which also displays as 82
+    expect(workingLine("150", "lb", lbToKg(150)).kg).toBe("68");
+    // 102 lb is 46.2664 kg and 46 x 1.2 displays as 55, so one more decimal is needed
+    const line = workingLine("102", "lb", lbToKg(102));
+    expect(line.kg).toBe("46.3");
+    expect(line.grams).toBe(56);
+  });
+
+  it("never shows a sum that gives a different number than the reference", () => {
+    const samples: Array<[string, "kg" | "lb", number]> = [];
+    for (let kg10 = 450; kg10 <= 1500; kg10 += 1) {
+      const kg = kg10 / 10;
+      samples.push([String(kg), "kg", kg]);
+    }
+    for (let lb10 = 993; lb10 <= 3307; lb10 += 1) {
+      const lb = lb10 / 10;
+      samples.push([String(lb), "lb", lbToKg(lb)]);
+    }
+    for (const [rawWeight, unit, kg] of samples) {
+      const line = workingLine(rawWeight, unit, kg);
+      const message = `${line.entered} shown as ${line.kg} kg, reference ${line.grams} g`;
+      expect(formatDisplayGrams(referenceGrams(Number(line.kg))), message).toBe(line.grams);
+    }
+  });
+
+  it("needs no more than one decimal for whole pounds across the range", () => {
+    for (let lb = 100; lb <= 330; lb += 1) {
+      const line = workingLine(String(lb), "lb", lbToKg(lb));
+      const decimals = line.kg.split(".")[1]?.length ?? 0;
+      expect(decimals, `${lb} lb shown as ${line.kg}`).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it("uses a second decimal for a weight that sits on a rounding boundary", () => {
+    // 100.2 lb is 45.44995 kg, which gives 54.54 g and displays as 55; 45.4 x 1.2 displays as 54, so one decimal cannot show it
+    const line = workingLine("100.2", "lb", lbToKg(100.2));
+    expect(line.kg).toBe("45.45");
+    expect(line.grams).toBe(55);
+  });
+
+  it("never needs more than two decimals, so no long converted weight is shown", () => {
+    for (let lb1000 = 99300; lb1000 <= 330700; lb1000 += 1) {
+      const lb = lb1000 / 1000;
+      const line = workingLine(String(lb), "lb", lbToKg(lb));
+      const decimals = line.kg.split(".")[1]?.length ?? 0;
+      expect(decimals, `${lb} lb shown as ${line.kg}`).toBeLessThanOrEqual(2);
+    }
   });
 });

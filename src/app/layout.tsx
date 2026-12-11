@@ -46,12 +46,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <p className="site-banner" role="note">
-          Educational reference only. This tool applies one level from a
-          published review to the weight you enter. It is not medical advice and
-          has not been reviewed by a medical professional.
-        </p>
-
         <main id="main" className="wrap">
           {children}
         </main>

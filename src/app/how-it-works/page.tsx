@@ -44,6 +44,12 @@ export default function HowItWorks() {
             100 to 330 lb. For example, 70 kg gives 84 g/day and 150 lb gives 82
             g/day.
           </p>
+          <p>
+            The result card repeats the sum under the number. The kilograms in
+            that sum are rounded to the fewest decimals that still give the
+            number shown, so 150 lb appears as 68 kg there while the reference
+            itself is calculated from 68.0388555 kg.
+          </p>
         </div>
       </section>
 

@@ -12,10 +12,9 @@ import {
   type Answer,
 } from "@/lib/screening";
 import {
-  formatDisplayGrams,
   formatWeightInput,
   parseWeight,
-  referenceGrams,
+  workingLine,
   type Unit,
 } from "@/lib/protein";
 
@@ -41,6 +40,8 @@ const MISSING_ANSWER_TEXT = "Required. Please choose an answer.";
 const MISSING_ANSWER_SUMMARY =
   "Please answer every question before viewing the reference.";
 
+type Step = "weight" | "screening";
+
 type WeightError = "format" | "range" | null;
 
 type WeightField = {
@@ -60,29 +61,49 @@ function readWeight(text: string, unit: Unit): WeightField {
   return { text, kg: null, error: parsed.reason };
 }
 
+// Scroll only as far as needed, then move the focus without scrolling again
+function moveFocus(target: HTMLElement | null) {
+  if (!target) return;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  target.scrollIntoView({
+    block: "nearest",
+    behavior: reduceMotion ? "auto" : "smooth",
+  });
+  target.focus({ preventScroll: true });
+}
+
 export default function Calculator() {
   const weightId = useId();
   const resultRef = useRef<HTMLDivElement>(null);
+  const screeningTitleRef = useRef<HTMLLegendElement>(null);
+  const weightRef = useRef<HTMLInputElement>(null);
 
+  const [step, setStep] = useState<Step>("weight");
   const [unit, setUnit] = useState<Unit>("lb");
   const [weight, setWeight] = useState<WeightField>(emptyWeight);
   const [answers, setAnswers] = useState<(Answer | null)[]>(emptyAnswers);
   const [submitted, setSubmitted] = useState(false);
   const [attempted, setAttempted] = useState(false);
   const [focusRequest, setFocusRequest] = useState(0);
+  const [stepChange, setStepChange] = useState(0);
 
   const rawWeight = weight.kg === null ? "" : String(weight.kg);
   const state = deriveState({ rawWeight, unit: "kg", answers, submitted });
+  const line =
+    state.kind === "reference-result"
+      ? workingLine(weight.text.trim(), unit, state.weightKg)
+      : null;
 
   useEffect(() => {
-    if (focusRequest === 0 || !resultRef.current) return;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    resultRef.current.scrollIntoView({
-      block: "nearest",
-      behavior: reduceMotion ? "auto" : "smooth",
-    });
-    resultRef.current.focus({ preventScroll: true });
+    if (focusRequest === 0) return;
+    moveFocus(resultRef.current);
   }, [focusRequest]);
+
+  // The button that changed the step is gone with that step, so the step shown next has to take the focus
+  useEffect(() => {
+    if (stepChange === 0) return;
+    moveFocus(step === "screening" ? screeningTitleRef.current : weightRef.current);
+  }, [stepChange, step]);
 
   // Any edit invalidates a result already on screen; an exclusion shows its referral without waiting for submit
   function handleWeightChange(text: string) {
@@ -108,7 +129,17 @@ export default function Calculator() {
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    if (weight.kg === null || !isComplete(answers)) {
+    if (step === "weight") {
+      if (weight.kg === null) {
+        setAttempted(true);
+        return;
+      }
+      setAttempted(false);
+      setStep("screening");
+      setStepChange((count) => count + 1);
+      return;
+    }
+    if (!isComplete(answers)) {
       setAttempted(true);
       return;
     }
@@ -117,135 +148,168 @@ export default function Calculator() {
     setFocusRequest((count) => count + 1);
   }
 
+  function goToWeight() {
+    setSubmitted(false);
+    setAttempted(false);
+    setStep("weight");
+    setStepChange((count) => count + 1);
+  }
+
+  const weightErrorMessage =
+    step === "weight" && attempted && weight.kg === null
+      ? invalidMessage(weight.error ?? "empty")
+      : null;
   // Once a referral is showing, stop nagging about missing fields: the tool already has its answer for these answers
-  const showErrors = attempted && state.kind !== "excluded";
-  const weightErrorMessage = !showErrors
-    ? null
-    : weight.error
-      ? invalidMessage(weight.error)
-      : weight.kg === null
-        ? invalidMessage("empty")
-        : null;
-  const missing = showErrors ? unansweredIndexes(answers) : [];
+  const missing =
+    step === "screening" && attempted && state.kind !== "excluded"
+      ? unansweredIndexes(answers)
+      : [];
 
   return (
-    <form onSubmit={handleSubmit} noValidate autoComplete="off">
-      <div className="field">
-        <label htmlFor={weightId} className="legend">
-          Your current weight
-        </label>
-        <div className="weight-row">
-          <input
-            id={weightId}
-            name="weight"
-            type="text"
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder={unit === "lb" ? "e.g. 150" : "e.g. 70"}
-            value={weight.text}
-            onChange={(e) => handleWeightChange(e.target.value)}
-            aria-invalid={weightErrorMessage ? true : undefined}
-            aria-describedby={weightErrorMessage ? `${weightId}-error` : undefined}
-            className="input"
-          />
-          <fieldset className="unit-group">
-            <legend className="sr-only">Unit</legend>
-            {UNIT_OPTIONS.map((option) => (
-              <label key={option.value} className="unit-option">
-                <input
-                  type="radio"
-                  name="unit"
-                  value={option.value}
-                  checked={unit === option.value}
-                  onChange={() => handleUnitChange(option.value)}
-                />
-                {option.label}
-              </label>
-            ))}
-          </fieldset>
+    <form onSubmit={handleSubmit} noValidate autoComplete="off" className="calculator">
+      {step === "weight" && (
+        <div className="field">
+          <label htmlFor={weightId} className="legend">
+            Your current weight
+          </label>
+          <div className="weight-row">
+            <input
+              ref={weightRef}
+              id={weightId}
+              name="weight"
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              placeholder={unit === "lb" ? "e.g. 150" : "e.g. 70"}
+              value={weight.text}
+              onChange={(e) => handleWeightChange(e.target.value)}
+              aria-invalid={weightErrorMessage ? true : undefined}
+              aria-describedby={weightErrorMessage ? `${weightId}-error` : undefined}
+              className="input"
+            />
+            <fieldset className="unit-group">
+              <legend className="sr-only">Unit</legend>
+              {UNIT_OPTIONS.map((option) => (
+                <label key={option.value} className="unit-option">
+                  <input
+                    type="radio"
+                    name="unit"
+                    value={option.value}
+                    checked={unit === option.value}
+                    onChange={() => handleUnitChange(option.value)}
+                  />
+                  {option.label}
+                </label>
+              ))}
+            </fieldset>
+          </div>
+          <button type="submit" className="button">
+            Answer six questions
+          </button>
+          {weightErrorMessage && (
+            <p id={`${weightId}-error`} className="message message-error" role="alert">
+              {weightErrorMessage}
+            </p>
+          )}
         </div>
-        {weightErrorMessage && (
-          <p id={`${weightId}-error`} className="message message-error" role="alert">
-            {weightErrorMessage}
-          </p>
-        )}
-      </div>
+      )}
 
-      <fieldset className="field">
-        <legend className="legend">Before you view the reference</legend>
-        <p className="hint">
-          These questions check whether this tool fits your situation. Answer every
-          question.
-        </p>
-        {QUESTIONS.map((question, index) => {
-          const name = `q${question.id}`;
-          const isMissing = missing.includes(index);
-          return (
-            <div key={question.id} className="question">
-              <p id={`${name}-label`} className="question-text">
-                {question.text}
+      {step === "screening" && (
+        <>
+          <fieldset className="field">
+            <legend ref={screeningTitleRef} tabIndex={-1} className="legend">
+              Before you view the reference
+            </legend>
+            <p className="hint">
+              These questions check whether this tool fits your situation. Answer every
+              question.
+            </p>
+            {QUESTIONS.map((question, index) => {
+              const name = `q${question.id}`;
+              const isMissing = missing.includes(index);
+              return (
+                <div key={question.id} className="question">
+                  <p id={`${name}-label`} className="question-text">
+                    {question.text}
+                  </p>
+                  {question.help && <p className="question-help">{question.help}</p>}
+                  <div
+                    role="radiogroup"
+                    aria-labelledby={`${name}-label`}
+                    aria-describedby={isMissing ? `${name}-missing` : undefined}
+                    className="answers"
+                  >
+                    {ANSWER_OPTIONS.map((option) => (
+                      <label key={option.value} className="answer-option">
+                        <input
+                          type="radio"
+                          name={name}
+                          value={option.value}
+                          checked={answers[index] === option.value}
+                          onChange={() => handleAnswer(index, option.value)}
+                        />
+                        {option.label}
+                      </label>
+                    ))}
+                  </div>
+                  {isMissing && (
+                    <p id={`${name}-missing`} className="question-missing">
+                      {MISSING_ANSWER_TEXT}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+            {missing.length > 0 && (
+              <p className="message message-error" role="alert">
+                {MISSING_ANSWER_SUMMARY}
               </p>
-              {question.help && <p className="question-help">{question.help}</p>}
-              <div
-                role="radiogroup"
-                aria-labelledby={`${name}-label`}
-                aria-describedby={isMissing ? `${name}-missing` : undefined}
-                className="answers"
-              >
-                {ANSWER_OPTIONS.map((option) => (
-                  <label key={option.value} className="answer-option">
-                    <input
-                      type="radio"
-                      name={name}
-                      value={option.value}
-                      checked={answers[index] === option.value}
-                      onChange={() => handleAnswer(index, option.value)}
-                    />
-                    {option.label}
-                  </label>
+            )}
+          </fieldset>
+
+          <p className="form-disclaimer">{SHORT_DISCLAIMER}</p>
+
+          <div className="form-actions">
+            <button type="submit" className="button">
+              View reference
+            </button>
+            <button type="button" className="button button-secondary" onClick={goToWeight}>
+              Change weight
+            </button>
+          </div>
+
+          <div ref={resultRef} tabIndex={-1} aria-live="polite" className="result-area">
+            {state.kind === "excluded" && (
+              <div className="referral">
+                <h2 className="referral-title">This tool is not a fit for your answers</h2>
+                {state.referrals.map((referral) => (
+                  <p key={referral} className="referral-text">
+                    {REFERRAL_TEXT[referral]}
+                  </p>
                 ))}
               </div>
-              {isMissing && (
-                <p id={`${name}-missing`} className="question-missing">
-                  {MISSING_ANSWER_TEXT}
-                </p>
-              )}
-            </div>
-          );
-        })}
-        {missing.length > 0 && (
-          <p className="message message-error" role="alert">
-            {MISSING_ANSWER_SUMMARY}
-          </p>
-        )}
-      </fieldset>
-
-      <p className="form-disclaimer">{SHORT_DISCLAIMER}</p>
-
-      <button type="submit" className="button">
-        View reference
-      </button>
-
-      <div ref={resultRef} tabIndex={-1} aria-live="polite" className="result-area">
-        {state.kind === "excluded" && (
-          <div className="referral">
-            <h2 className="referral-title">This tool is not a fit for your answers</h2>
-            {state.referrals.map((referral) => (
-              <p key={referral} className="referral-text">
-                {REFERRAL_TEXT[referral]}
-              </p>
-            ))}
+            )}
+            {state.kind === "reference-result" && line && (
+              <div className="result-card">
+                <p className="result-label">{RESULT_LABEL}</p>
+                <p className="result-value">{line.grams} g/day</p>
+                <div className="result-math">
+                  {unit === "lb" && (
+                    <p>
+                      {line.entered} ≈ {line.kg} kg
+                    </p>
+                  )}
+                  <p>
+                    {line.kg} kg × 1.2 = {line.grams} g/day
+                  </p>
+                </div>
+                <p className="result-note">{RESULT_NOTE}</p>
+                <p className="result-limits">{RESULT_LIMITS}</p>
+              </div>
+            )}
           </div>
-        )}
-        {state.kind === "reference-result" && (
-          <div className="result-card">
-            <p className="result-label">{RESULT_LABEL}</p>
-            <p className="result-value">{formatDisplayGrams(referenceGrams(state.weightKg))} g/day</p>
-            <p className="result-note">{RESULT_NOTE}</p>
-            <p className="result-limits">{RESULT_LIMITS}</p>
-          </div>
-        )}
-      </div>
+        </>
+      )}
     </form>
   );
 }

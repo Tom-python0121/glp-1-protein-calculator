@@ -4,7 +4,7 @@ An English-language consumer tool that explains how a weight-based protein intak
 
 The result shows one reference level from a published review (1.2 g per kg of actual body weight) for weights from 45 to 150 kg. It is not a personal requirement and not medical advice, and nothing on the site has been reviewed by a medical professional.
 
-Status (10 December 2026): real results are enabled. The owner accepted them in a local browser and authorized the push to `main`, which triggers a new deployment. The unit tests (56), lint, type check and static build pass. Requirements and launch gates are in [docs/MVP-requirements-v1.0.md](docs/MVP-requirements-v1.0.md) (in Chinese).
+Status (10 December 2026): real results are enabled and deployed. The owner accepted them in a local browser and authorized the push to `main`. A layout revision of the same day (two-step questions, a working line in the result card, the calculator in a card) was accepted by the owner in a local browser on 11 December 2026, and the owner authorized its push to `main`. The unit tests (66), lint, type check and static build pass. Requirements and launch gates are in [docs/MVP-requirements-v1.0.md](docs/MVP-requirements-v1.0.md) (in Chinese).
 
 ## Tech stack
 
@@ -63,7 +63,7 @@ Accept the site on the default Cloudflare Workers address (`*.workers.dev`) firs
 
 | Path | Content |
 |---|---|
-| `/` | Calculator (six screening questions and the reference result), FAQ, source notes |
+| `/` | Calculator (weight, then six screening questions, then the reference result with its working line), FAQ, source notes |
 | `/how-it-works` | The method, quotes from the source, and limits of use |
 | `/about` | What this site is and is not |
 | `/contact` | Contact email and what it can and cannot be used for |
@@ -84,9 +84,10 @@ docs/             Requirements document
 
 ## Before the site is public
 
-The changes below were accepted by the owner on 10 December 2026. They are live once the deployment of the push to `main` has finished:
+The changes below were accepted by the owner, on 10 December 2026 for the real results and on 11 December 2026 for the layout revision. Each is live once the deployment of its push to `main` has finished:
 
 - Real results are enabled: the result card shows the reference amount next to the note required by requirement 5.3.
+- The calculator asks for the weight first and shows the six screening questions only after a valid weight is entered. The result card shows the sum behind the number (for example `150 lb ≈ 68 kg`, then `68 kg × 1.2 = 82 g/day`).
 - Weights outside 45 to 150 kg get a separate message that asks for professional advice and shows no number. This range is a boundary set by the site owner, not a range stated in the review.
 - The screening has a sixth question about eating disorders (current or past history).
 
@@ -105,6 +106,8 @@ Still open, and decided separately by the owner:
 - [x] Run the unit tests, lint, type check and build after the 9 December 2026 changes (10 December 2026: 56 tests pass, lint has 0 errors, type check and build pass)
 - [x] Owner accepts the real results in a local browser, together with the requirement 5.3 note and the weight range message (10 December 2026)
 - [x] Owner authorizes the push to `main` that publishes the real results (10 December 2026)
+- [x] Run the unit tests, lint, type check and build after the layout revision (11 December 2026: 66 tests pass, lint has 0 errors, type check and build pass)
+- [x] Owner authorizes the push to `main` that publishes the layout revision (11 December 2026)
 
 ## Tests
 
@@ -114,7 +117,7 @@ npm test
 
 The tests cover two pure-function modules:
 
-- `src/lib/protein.ts`: exact lb/kg conversion, the supported weight range (45 to 150 kg, both ends included), and the reference-level calculation
+- `src/lib/protein.ts`: exact lb/kg conversion, the supported weight range (45 to 150 kg, both ends included), the reference-level calculation, and the working line shown in the result card
 - `src/lib/screening.ts`: the combination logic of the six screening questions
 
 Interaction in the calculator component (validation messages, referrals, the result card, focus management) is verified by hand in a browser and has no automated tests.

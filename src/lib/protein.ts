@@ -48,6 +48,28 @@ export function formatWeightInput(kg: number, unit: Unit): string {
   return String(Number(value.toFixed(1)));
 }
 
+export type WorkingLine = {
+  entered: string;
+  kg: string;
+  grams: number;
+};
+
+// The reference comes from the unrounded weight, so the kg figure is shown with as few decimals as still give the same displayed grams
+export function workingLine(rawWeight: string, unit: Unit, kg: number): WorkingLine {
+  const grams = formatDisplayGrams(referenceGrams(kg));
+  let shownKg = String(kg);
+  // After a unit switch the kg in the box is rounded to one decimal, so start from what it shows
+  const first = unit === "lb" ? 0 : (rawWeight.trim().split(".")[1]?.length ?? 0);
+  for (let decimals = first; decimals <= 6; decimals += 1) {
+    const candidate = kg.toFixed(decimals);
+    if (formatDisplayGrams(referenceGrams(Number(candidate))) === grams) {
+      shownKg = String(Number(candidate));
+      break;
+    }
+  }
+  return { entered: `${Number(rawWeight)} ${unit}`, kg: shownKg, grams };
+}
+
 export const WEIGHT_LIMITS_KG = { min: MIN_WEIGHT_KG, max: MAX_WEIGHT_KG } as const;
 
 // Whole pounds that fall inside the kg limits, so a weight typed from the message is never rejected

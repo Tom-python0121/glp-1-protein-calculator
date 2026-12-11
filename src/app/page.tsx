@@ -44,6 +44,11 @@ export default function Home() {
   return (
     <>
       <h1>GLP-1 Protein Calculator</h1>
+      <p className="site-banner" role="note">
+        Educational reference only. This tool applies one level from a published
+        review to the weight you enter. It is not medical advice and has not
+        been reviewed by a medical professional.
+      </p>
       <p className="lede">
         A reference for protein intake while on GLP-1 medications, based on your
         current weight. Enter a weight, answer six questions, and the tool
