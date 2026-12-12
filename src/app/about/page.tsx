@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 export default function About() {
   return (
     <>
-      <h1>About</h1>
-      <p className="lede">
+      <h1 className="page-title">About</h1>
+      <p className="static-lede">
         This is a small, independent site built by one person. It is not a
         clinic, a supplement company, or a medical organization, and no health
         professional has reviewed it.

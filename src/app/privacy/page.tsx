@@ -9,8 +9,8 @@ export const metadata: Metadata = {
 export default function Privacy() {
   return (
     <>
-      <h1>Privacy</h1>
-      <p className="lede">
+      <h1 className="page-title">Privacy</h1>
+      <p className="static-lede">
         The weight and answers you type into the calculator stay on your device.
         They are not sent to this site or saved by it. Loading the page itself
         does involve a network request, which is described below.

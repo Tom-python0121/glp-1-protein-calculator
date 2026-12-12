@@ -14,10 +14,11 @@ const ADVISORY_URL = "https://pmc.ncbi.nlm.nih.gov/articles/PMC12304835/";
 export default function HowItWorks() {
   return (
     <>
-      <h1>How It Works</h1>
-      <p className="lede">
+      <h1 className="page-title">How It Works</h1>
+      <p className="static-lede">
         This page explains the arithmetic behind the reference, the published
-        review it comes from, and what that review does and does not support.
+        review it comes from, the food examples on the home page, and what that
+        review does and does not support.
       </p>
 
       <section className="section" aria-labelledby="arithmetic-heading">
@@ -49,6 +50,72 @@ export default function HowItWorks() {
             that sum are rounded to the fewest decimals that still give the
             number shown, so 150 lb appears as 68 kg there while the reference
             itself is calculated from 68.0388555 kg.
+          </p>
+          <p>
+            The sign between the two sides tells you which kind of sum it is.
+            An equals sign appears only when the kilograms shown, multiplied by
+            1.2, are exactly the number shown, as in 70 kg × 1.2 = 84 g/day. Any
+            other line uses a sign that looks like an equals sign with a wave
+            above it. It shows that a figure in the line is rounded: either the
+            kilograms were converted from pounds, or the product was rounded to
+            the nearest gram.
+          </p>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="food-heading">
+        <h2 id="food-heading">Where the food amounts come from</h2>
+        <div className="prose">
+          <p>
+            The food examples on the home page are a fixed list. They are not
+            worked out from your weight or your answers.
+          </p>
+          <p>
+            Each amount uses the protein per 100 g published by USDA FoodData
+            Central, multiplied by the portion in grams and rounded to the
+            nearest gram.
+          </p>
+          <table>
+            <caption>Protein in the three food examples</caption>
+            <thead>
+              <tr>
+                <th scope="col">Food and portion</th>
+                <th scope="col">Protein per 100 g</th>
+                <th scope="col" className="sum">Sum</th>
+                <th scope="col">Shown as</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Egg, 1 large (50 g)</td>
+                <td>12.58 g</td>
+                <td className="sum">12.58 &times; 0.5</td>
+                <td>&asymp; 6 g</td>
+              </tr>
+              <tr>
+                <td>Plain nonfat Greek yogurt, half of a 170 g container (85 g)</td>
+                <td>10.19 g</td>
+                <td className="sum">10.19 &times; 0.85</td>
+                <td>&asymp; 9 g</td>
+              </tr>
+              <tr>
+                <td>Edamame, half a cup, shelled (77.5 g)</td>
+                <td>11.91 g</td>
+                <td className="sum">11.91 &times; 0.775</td>
+                <td>&asymp; 9 g</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            The yogurt row has a second line on the home page. The full 170 g
+            container has about 17 g of protein. Each amount is rounded on its
+            own from the unrounded figure, so the full container is not twice
+            the half.
+          </p>
+          <p>
+            Amounts vary by brand and portion. Check the label on your food.
+            The three entries are USDA FoodData Central records 173424 (egg),
+            170894 (yogurt) and 168411 (edamame).
           </p>
         </div>
       </section>

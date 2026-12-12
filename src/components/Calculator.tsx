@@ -1,23 +1,46 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
 import {
-  deriveState,
+  forwardRef,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+  type Ref,
+} from "react";
+import {
   emptyAnswers,
+  excludedIndexes,
   invalidMessage,
   isComplete,
   QUESTIONS,
   REFERRAL_TEXT,
+  referralsFor,
   unansweredIndexes,
   type Answer,
 } from "@/lib/screening";
 import {
   formatWeightInput,
-  lbToKg,
   parseWeight,
   workingLine,
+  workingLineIsExact,
   type Unit,
+  type WorkingLine,
 } from "@/lib/protein";
+import {
+  FOODS,
+  FOOD_NOTE,
+  FOOD_PREVIEW_PORTION,
+  FOOD_SOURCE,
+  FOOD_SOURCE_LABEL,
+  FOOD_SOURCE_URL,
+  FOOD_SUB,
+  FOOD_TITLE,
+  portionProtein,
+} from "@/lib/food";
 
 const UNIT_OPTIONS: ReadonlyArray<{ value: Unit; label: string }> = [
   { value: "lb", label: "lb" },
@@ -30,7 +53,22 @@ const ANSWER_OPTIONS: ReadonlyArray<{ value: Answer; label: string }> = [
   { value: "unsure", label: "Not sure" },
 ];
 
+const INTRO =
+  "Eating smaller meals on a GLP-1? See a daily protein reference based on weight, or compare protein in small portions of food.";
+const NOTICE =
+  "For ages 19+. Educational only. Not medical advice. Not reviewed by a medical professional.";
+const PRIVACY_NOTE =
+  "No email or sign-up. Your weight and answers stay on this page in your browser.";
+const SCREENING_TITLE = "Is this reference a fit for you?";
+const SCREENING_HINT =
+  "These questions help check whether this reference applies. In some cases, we’ll suggest talking to a clinician instead of showing a number.";
+const STOP_TEXT =
+  "This calculator can’t give a reference for these answers. You can stop here.";
+const SEE_GUIDANCE = "See guidance";
+const CHANGE_WEIGHT = "Change weight";
+const RESULT_HEADING = "Your result";
 const RESULT_LABEL = "Weight-based reference from a published review";
+const ROUNDED_NOTE = "Rounded to the nearest gram.";
 const RESULT_NOTE =
   "This is the result of applying a reference level discussed in one review to the weight entered. It is not your personal requirement or a minimum you must meet. The review's recommendation excludes extreme calorie restriction.";
 const RESULT_LIMITS =
@@ -38,16 +76,13 @@ const RESULT_LIMITS =
 const SHORT_DISCLAIMER =
   "This tool applies a reference level from one published review to the weight you enter. It is not medical advice, not a personal target, and not a substitute for care from a qualified clinician.";
 const MISSING_ANSWER_TEXT = "Required. Please choose an answer.";
-const MISSING_ANSWER_SUMMARY =
-  "Please answer every question before viewing the reference.";
-const PRIVACY_NOTE =
-  "No email or sign-up. Your weight and answers are not sent to a server.";
-
-// Static example beside the weight field; each figure comes from the same working line as a real result
-const EXAMPLES: Record<Unit, { entered: string; grams: number }> = {
-  lb: workingLine("150", "lb", lbToKg(150)),
-  kg: workingLine("70", "kg", 70),
-};
+const CONTINUE = "Continue to 6 questions";
+const VIEW_REFERENCE = "View protein reference";
+const REVIEW_ANSWERS = "Review answers";
+const HIDE_ANSWERS = "Hide answers";
+const START_OVER = "Start over";
+const SHOW_LESS = "Show less";
+const COMPARE_PORTIONS = "Compare portions";
 
 type Step = "weight" | "screening";
 
@@ -81,11 +116,22 @@ function moveFocus(target: HTMLElement | null) {
   target.focus({ preventScroll: true });
 }
 
+function missingSummary(missing: number[]): string {
+  const list = missing.map((index) => String(index + 1)).join(", ");
+  return `Answer question${missing.length === 1 ? "" : "s"} ${list} before viewing the reference.`;
+}
+
 export default function Calculator() {
   const weightId = useId();
-  const resultRef = useRef<HTMLDivElement>(null);
-  const screeningTitleRef = useRef<HTMLLegendElement>(null);
+  const privacyId = useId();
+  const errorId = `${weightId}-error`;
+  const resultRef = useRef<HTMLHeadingElement>(null);
+  const screeningTitleRef = useRef<HTMLHeadingElement>(null);
   const weightRef = useRef<HTMLInputElement>(null);
+  const firstMissingRef = useRef<HTMLParagraphElement>(null);
+  const guidanceRef = useRef<HTMLDivElement>(null);
+  const foodTitleRef = useRef<HTMLHeadingElement>(null);
+  const compareRef = useRef<HTMLButtonElement>(null);
 
   const [step, setStep] = useState<Step>("weight");
   const [unit, setUnit] = useState<Unit>("lb");
@@ -93,14 +139,21 @@ export default function Calculator() {
   const [answers, setAnswers] = useState<(Answer | null)[]>(emptyAnswers);
   const [submitted, setSubmitted] = useState(false);
   const [attempted, setAttempted] = useState(false);
+  const [weightAttempted, setWeightAttempted] = useState(false);
+  const [foodOpen, setFoodOpen] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [everBlocked, setEverBlocked] = useState(false);
   const [focusRequest, setFocusRequest] = useState(0);
+  const [missingFocusRequest, setMissingFocusRequest] = useState(0);
   const [stepChange, setStepChange] = useState(0);
+  const [foodFocus, setFoodFocus] = useState<"title" | "compare" | null>(null);
 
-  const rawWeight = weight.kg === null ? "" : String(weight.kg);
-  const state = deriveState({ rawWeight, unit: "kg", answers, submitted });
+  const excluded = excludedIndexes(answers);
+  const referrals = referralsFor(answers);
+  const showResult = submitted && isComplete(answers) && referrals.length === 0;
   const line =
-    state.kind === "reference-result"
-      ? workingLine(weight.text.trim(), unit, state.weightKg)
+    showResult && weight.kg !== null
+      ? workingLine(weight.text.trim(), unit, weight.kg)
       : null;
 
   useEffect(() => {
@@ -108,13 +161,25 @@ export default function Calculator() {
     moveFocus(resultRef.current);
   }, [focusRequest]);
 
+  // The inline note that takes the focus is rendered only after the failed submit
+  useEffect(() => {
+    if (missingFocusRequest === 0) return;
+    moveFocus(firstMissingRef.current);
+  }, [missingFocusRequest]);
+
   // The button that changed the step is gone with that step, so the step shown next has to take the focus
   useEffect(() => {
     if (stepChange === 0) return;
     moveFocus(step === "screening" ? screeningTitleRef.current : weightRef.current);
   }, [stepChange, step]);
 
-  // Any edit invalidates a result already on screen; an exclusion shows its referral without waiting for submit
+  // The compare control and the table replace each other, so the focus has to be handed to the one that is now on screen
+  useEffect(() => {
+    if (foodFocus === "title") moveFocus(foodTitleRef.current);
+    if (foodFocus === "compare") moveFocus(compareRef.current);
+  }, [foodFocus, foodOpen]);
+
+  // Any edit invalidates a result already on screen
   function handleWeightChange(text: string) {
     setWeight(readWeight(text, unit));
     setSubmitted(false);
@@ -134,22 +199,27 @@ export default function Calculator() {
   function handleAnswer(index: number, value: Answer) {
     setAnswers((prev) => prev.map((answer, i) => (i === index ? value : answer)));
     setSubmitted(false);
+    if (value !== "no") setEverBlocked(true);
   }
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (step === "weight") {
       if (weight.kg === null) {
-        setAttempted(true);
+        setWeightAttempted(true);
+        weightRef.current?.focus();
         return;
       }
-      setAttempted(false);
+      setWeightAttempted(false);
       setStep("screening");
       setStepChange((count) => count + 1);
       return;
     }
-    if (!isComplete(answers)) {
+    if (referrals.length > 0) return;
+    const missing = unansweredIndexes(answers);
+    if (missing.length > 0) {
       setAttempted(true);
+      setMissingFocusRequest((count) => count + 1);
       return;
     }
     setAttempted(false);
@@ -160,188 +230,498 @@ export default function Calculator() {
   function goToWeight() {
     setSubmitted(false);
     setAttempted(false);
+    setReviewOpen(false);
     setStep("weight");
     setStepChange((count) => count + 1);
   }
 
+  function startOver() {
+    setStep("weight");
+    setUnit("lb");
+    setWeight(emptyWeight());
+    setAnswers(emptyAnswers());
+    setSubmitted(false);
+    setAttempted(false);
+    setWeightAttempted(false);
+    setFoodOpen(false);
+    setReviewOpen(false);
+    setEverBlocked(false);
+    setStepChange((count) => count + 1);
+  }
+
   const weightErrorMessage =
-    step === "weight" && attempted && weight.kg === null
+    step === "weight" && weightAttempted && weight.kg === null
       ? invalidMessage(weight.error ?? "empty")
       : null;
-  // Once a referral is showing, stop nagging about missing fields: the tool already has its answer for these answers
+  // Once a referral is showing, stop asking about missing answers: the tool already has its answer for these answers
   const missing =
-    step === "screening" && attempted && state.kind !== "excluded"
+    step === "screening" && attempted && excluded.length === 0
       ? unansweredIndexes(answers)
       : [];
+  const firstMissing = missing[0] ?? -1;
 
-  return (
-    <form onSubmit={handleSubmit} noValidate autoComplete="off" className="calculator">
-      {step === "weight" && (
-        <div className="field field-weight">
-          <label htmlFor={weightId} className="legend">
-            Your current weight
-          </label>
-          <div className="weight-row">
-            <input
-              ref={weightRef}
-              id={weightId}
-              name="weight"
-              type="text"
-              inputMode="decimal"
-              autoComplete="off"
-              placeholder={unit === "lb" ? "e.g. 150" : "e.g. 70"}
-              value={weight.text}
-              onChange={(e) => handleWeightChange(e.target.value)}
-              aria-invalid={weightErrorMessage ? true : undefined}
-              aria-describedby={weightErrorMessage ? `${weightId}-error` : undefined}
-              className="input"
-            />
-            <fieldset className="unit-group">
-              <legend className="sr-only">Unit</legend>
-              {UNIT_OPTIONS.map((option) => (
-                <label key={option.value} className="unit-option">
-                  <input
-                    type="radio"
-                    name="unit"
-                    value={option.value}
-                    checked={unit === option.value}
-                    onChange={() => handleUnitChange(option.value)}
-                  />
-                  {option.label}
-                </label>
-              ))}
-            </fieldset>
-          </div>
-          <p className="example-card">
-            <span className="example-label">Example only</span>
-            <span className="example-line">
-              {EXAMPLES[unit].entered}{" "}
-              <span aria-hidden="true">→</span>{" "}
-              <span className="sr-only">gives</span>
-              {EXAMPLES[unit].grams} g/day
-            </span>
-          </p>
-          <div className="weight-actions">
-            <button type="submit" className="button">
-              Check &amp; see my reference
-            </button>
-            {weightErrorMessage && (
-              <p
-                id={`${weightId}-error`}
-                className="message message-error"
-                role="alert"
-              >
-                {weightErrorMessage}
-              </p>
-            )}
-            <p className="privacy-note">{PRIVACY_NOTE}</p>
-          </div>
-        </div>
-      )}
+  const pageTitle = <h1 id="page-title">GLP-1 Protein Calculator</h1>;
 
-      {step === "screening" && (
-        <>
-          <fieldset className="field">
-            <legend ref={screeningTitleRef} tabIndex={-1} className="legend">
-              Before you view the reference
-            </legend>
-            <p className="hint">
-              These questions check whether this tool fits your situation. Answer every
-              question.
-            </p>
-            {QUESTIONS.map((question, index) => {
-              const name = `q${question.id}`;
-              const isMissing = missing.includes(index);
-              return (
-                <div key={question.id} className="question">
-                  <div className="question-heading">
-                    <p id={`${name}-label`} className="question-text">
-                      {question.text}
-                    </p>
-                    {question.help && (
-                      <details className="question-why">
-                        <summary>Why we ask</summary>
-                        <p>{question.help}</p>
-                      </details>
-                    )}
-                  </div>
-                  <div
-                    role="radiogroup"
-                    aria-labelledby={`${name}-label`}
-                    aria-describedby={isMissing ? `${name}-missing` : undefined}
-                    className="answers"
-                  >
-                    {ANSWER_OPTIONS.map((option) => (
-                      <label key={option.value} className="answer-option">
-                        <input
-                          type="radio"
-                          name={name}
-                          value={option.value}
-                          checked={answers[index] === option.value}
-                          onChange={() => handleAnswer(index, option.value)}
-                        />
-                        {option.label}
-                      </label>
-                    ))}
-                  </div>
-                  {isMissing && (
-                    <p id={`${name}-missing`} className="question-missing">
-                      {MISSING_ANSWER_TEXT}
-                    </p>
-                  )}
-                </div>
-              );
-            })}
-            {missing.length > 0 && (
-              <p className="message message-error" role="alert">
-                {MISSING_ANSWER_SUMMARY}
-              </p>
-            )}
-          </fieldset>
+  const changeWeight = (
+    <button type="button" className="link-button" onClick={goToWeight}>
+      {CHANGE_WEIGHT}
+    </button>
+  );
 
-          <p className="form-disclaimer">{SHORT_DISCLAIMER}</p>
+  if (step === "screening") {
+    const answeredCount = QUESTIONS.length - unansweredIndexes(answers).length;
+    const guidanceIndex = excluded[0] ?? -1;
 
-          <div className="form-actions">
-            <button type="submit" className="button">
-              View reference
-            </button>
-            <button type="button" className="button button-secondary" onClick={goToWeight}>
-              Change weight
-            </button>
+    return (
+      <section className="hero" aria-labelledby="page-title">
+        <div className="task">
+          <div className="compact-title">
+            {pageTitle}
+            <Link href="/how-it-works">How it works</Link>
           </div>
 
-          <div ref={resultRef} tabIndex={-1} aria-live="polite" className="result-area">
-            {state.kind === "excluded" && (
-              <div className="referral">
-                <h2 className="referral-title">This tool is not a fit for your answers</h2>
-                {state.referrals.map((referral) => (
-                  <p key={referral} className="referral-text">
-                    {REFERRAL_TEXT[referral]}
+          <form aria-label="Screening questions" onSubmit={handleSubmit} noValidate>
+            <div className={showResult ? "task-head result-top" : "task-head"}>
+              <div className="row">
+                <p className="step-label">{showResult ? RESULT_HEADING : "Step 2 of 2"}</p>
+                {!showResult && (
+                  <p className="progress">
+                    {answeredCount} of {QUESTIONS.length} answered
                   </p>
+                )}
+                {changeWeight}
+              </div>
+              {!showResult && (
+                <>
+                  <h2 ref={screeningTitleRef} tabIndex={-1}>
+                    {SCREENING_TITLE}
+                  </h2>
+                  <p className="hint">{SCREENING_HINT}</p>
+                </>
+              )}
+            </div>
+
+
+            {showResult && line && (
+              <ResultCard
+                ref={resultRef}
+                line={line}
+                unit={unit}
+                below={
+                  <>
+                    <FoodTable />
+                    <div className="result-actions">
+                      <button
+                        type="button"
+                        className="link-button"
+                        aria-expanded={reviewOpen}
+                        onClick={() => setReviewOpen((open) => !open)}
+                      >
+                        {reviewOpen ? HIDE_ANSWERS : REVIEW_ANSWERS}
+                      </button>
+                      <button type="button" className="link-button" onClick={startOver}>
+                        {START_OVER}
+                      </button>
+                    </div>
+                  </>
+                }
+              />
+            )}
+
+            {(!showResult || reviewOpen) && (
+              <div className={showResult ? "review-panel" : "review-panel task-questions"}>
+                {QUESTIONS.map((question, index) => (
+                  <QuestionRow
+                    key={question.id}
+                    index={index}
+                    question={question.text}
+                    guidance={index === guidanceIndex ? referrals.map((r) => REFERRAL_TEXT[r]) : []}
+                    guidanceRef={index === guidanceIndex ? guidanceRef : undefined}
+                    help={question.help}
+                    value={answers[index]}
+                    excluded={excluded.includes(index)}
+                    showsGuidance={index === guidanceIndex}
+                    missing={firstMissing === index}
+                    missingRef={firstMissing === index ? firstMissingRef : undefined}
+                    onAnswer={handleAnswer}
+                    onSeeGuidance={() => moveFocus(guidanceRef.current)}
+                  />
                 ))}
               </div>
             )}
-            {state.kind === "reference-result" && line && (
-              <div className="result-card">
-                <p className="result-label">{RESULT_LABEL}</p>
-                <p className="result-value">{line.grams} g/day</p>
-                <div className="result-math">
-                  {unit === "lb" && (
-                    <p>
-                      {line.entered} ≈ {line.kg} kg
-                    </p>
-                  )}
-                  <p>
-                    {line.kg} kg × 1.2 = {line.grams} g/day
-                  </p>
-                </div>
-                <p className="result-note">{RESULT_NOTE}</p>
-                <p className="result-limits">{RESULT_LIMITS}</p>
-              </div>
+
+            {!showResult && referrals.length > 0 && (
+              <p className="sr-only" role="status">
+                {STOP_TEXT}
+              </p>
             )}
-          </div>
-        </>
+
+            {showResult ? null : referrals.length > 0 ? (
+              <div className="result-actions">
+                <button type="button" className="link-button" onClick={startOver}>
+                  {START_OVER}
+                </button>
+              </div>
+            ) : (
+              <>
+                <p className="form-note">{SHORT_DISCLAIMER}</p>
+                {missing.length > 0 && (
+                  <p className="error" role="alert">
+                    {missingSummary(missing)}
+                  </p>
+                )}
+                <div className="form-actions">
+                  <button type="submit" className="button">
+                    {VIEW_REFERENCE}
+                  </button>
+                </div>
+              </>
+            )}
+          </form>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="hero" aria-labelledby="page-title">
+      <div className="hero-grid">
+        <div className="hero-intro">
+          {pageTitle}
+          <p className="lede">{INTRO}</p>
+          <p className="notice">{NOTICE}</p>
+        </div>
+
+        <div className="hero-form">
+          <form
+            className="card"
+            aria-label="Protein reference calculator"
+            onSubmit={handleSubmit}
+            noValidate
+            autoComplete="off"
+          >
+            <p className="step-label">Step 1 of 2</p>
+            <label className="field-label" htmlFor={weightId}>
+              Your current weight
+            </label>
+            <div className="weight-row">
+              <input
+                ref={weightRef}
+                id={weightId}
+                name="weight"
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                placeholder={unit === "lb" ? "e.g. 150" : "e.g. 70"}
+                value={weight.text}
+                onChange={(event) => handleWeightChange(event.target.value)}
+                aria-invalid={weightErrorMessage ? true : undefined}
+                aria-describedby={
+                  weightErrorMessage ? `${errorId} ${privacyId}` : privacyId
+                }
+                className="input"
+              />
+              <fieldset className="unit-group">
+                <legend className="sr-only">Unit</legend>
+                {UNIT_OPTIONS.map((option) => (
+                  <label key={option.value} className="unit">
+                    <input
+                      type="radio"
+                      name="unit"
+                      value={option.value}
+                      checked={unit === option.value}
+                      onChange={() => handleUnitChange(option.value)}
+                    />
+                    {option.label}
+                  </label>
+                ))}
+              </fieldset>
+            </div>
+            {weightErrorMessage && (
+              <p id={errorId} className="error" role="alert">
+                {weightErrorMessage}
+              </p>
+            )}
+            <button type="submit" className="button block">
+              {CONTINUE}
+            </button>
+            <p className="privacy-note" id={privacyId}>
+              {PRIVACY_NOTE} <Link href="/privacy">Privacy</Link>
+            </p>
+          </form>
+        </div>
+
+        <div className="hero-food">
+          {!everBlocked &&
+            (foodOpen ? (
+              <FoodTable
+                titleRef={foodTitleRef}
+                onToggle={() => {
+                  setFoodOpen(false);
+                  setFoodFocus("compare");
+                }}
+              />
+            ) : (
+              <FoodPreview
+                compareRef={compareRef}
+                onCompare={() => {
+                  setFoodOpen(true);
+                  setFoodFocus("title");
+                }}
+              />
+            ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+type QuestionRowProps = {
+  index: number;
+  question: string;
+  help?: string;
+  value: Answer | null;
+  excluded: boolean;
+  showsGuidance: boolean;
+  missing: boolean;
+  missingRef?: Ref<HTMLParagraphElement>;
+  guidance: string[];
+  guidanceRef?: Ref<HTMLDivElement>;
+  onAnswer: (index: number, value: Answer) => void;
+  onSeeGuidance: () => void;
+};
+
+function QuestionRow({
+  index,
+  question,
+  help,
+  value,
+  excluded,
+  showsGuidance,
+  missing,
+  missingRef,
+  guidance,
+  guidanceRef,
+  onAnswer,
+  onSeeGuidance,
+}: QuestionRowProps) {
+  const name = `q${index + 1}`;
+  const labelId = `${name}-label`;
+  return (
+    <div className="question">
+      <p
+        id={labelId}
+        className="question-text"
+        ref={missing ? missingRef : undefined}
+        tabIndex={missing ? -1 : undefined}
+      >
+        {question}
+      </p>
+      <div
+        className="answers"
+        role="radiogroup"
+        aria-labelledby={labelId}
+        aria-describedby={missing ? `${name}-missing` : undefined}
+      >
+        {ANSWER_OPTIONS.map((option) => (
+          <label
+            key={option.value}
+            className={
+              excluded && value === option.value ? "answer flag" : "answer"
+            }
+          >
+            <input
+              type="radio"
+              name={name}
+              value={option.value}
+              checked={value === option.value}
+              onChange={() => onAnswer(index, option.value)}
+            />
+            <span className="dot" aria-hidden="true" />
+            {option.label}
+          </label>
+        ))}
+      </div>
+      {missing && (
+        <p id={`${name}-missing`} className="missing">
+          {MISSING_ANSWER_TEXT}
+        </p>
       )}
-    </form>
+      {help && (
+        <details className="why">
+          <summary>Why we ask</summary>
+          <p>{help}</p>
+        </details>
+      )}
+      {showsGuidance && (
+        <div
+          className="referral"
+          id="referral-guidance"
+          ref={guidanceRef}
+          tabIndex={-1}
+        >
+          <p className="stop">{STOP_TEXT}</p>
+          {guidance.map((text) => (
+            <p key={text}>{text}</p>
+          ))}
+        </div>
+      )}
+      {excluded && !showsGuidance && (
+        <p className="see-guidance">
+          <button type="button" className="link-button" onClick={onSeeGuidance}>
+            {SEE_GUIDANCE}
+          </button>
+        </p>
+      )}
+    </div>
+  );
+}
+
+type ResultCardProps = {
+  line: WorkingLine;
+  unit: Unit;
+  below: ReactNode;
+};
+
+const ResultCard = forwardRef<HTMLHeadingElement, ResultCardProps>(
+  function ResultCard({ line, unit, below }, ref) {
+    return (
+      <>
+        <div className="result-card">
+          <h2 ref={ref} tabIndex={-1} className="value" id="result-heading">
+            <span className="label">{RESULT_LABEL}</span>
+            {line.grams}
+            <small> g/day</small>
+          </h2>
+          <p className="math">
+            {unit === "lb" && (
+              <>
+                {line.entered} ≈ {line.kg} kg ·{" "}
+              </>
+            )}
+            {line.kg} kg × 1.2 {workingLineIsExact(line) ? "=" : "≈"} {line.grams} g/day
+          </p>
+          <p className="round">{ROUNDED_NOTE}</p>
+          <div className="body">
+            <p>{RESULT_NOTE}</p>
+            <p>{RESULT_LIMITS}</p>
+          </div>
+          <p className="how">
+            <Link href="/how-it-works">How this was calculated</Link>
+          </p>
+        </div>
+        {below}
+      </>
+    );
+  },
+);
+
+function FoodTable({
+  titleRef,
+  onToggle,
+}: {
+  titleRef?: Ref<HTMLHeadingElement>;
+  onToggle?: () => void;
+}) {
+  return (
+    <div className="food-table" id="food-table">
+      <h2 ref={titleRef} tabIndex={titleRef ? -1 : undefined}>
+        {FOOD_TITLE}
+      </h2>
+      <p className="sub">{FOOD_SUB}</p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Food</th>
+            <th scope="col">Portion</th>
+            <th scope="col" className="num">
+              Protein
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {FOODS.map((food) => (
+            <tr key={food.id}>
+              <td className="food">{food.name}</td>
+              <td className="portion-cell">
+                <span className="portion">{food.portion}</span>
+                {food.extra && <span className="extra">{food.extra}</span>}
+              </td>
+              <td className="num">
+                ≈ {portionProtein(food)} g
+                <span className="mobile-unit"> protein</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="note">
+        {FOOD_NOTE}
+        <br />
+        {FOOD_SOURCE_LABEL}
+        <a href={FOOD_SOURCE_URL} target="_blank" rel="noopener noreferrer">
+          {FOOD_SOURCE}
+        </a>
+      </p>
+      {onToggle && (
+        <p className="toggle">
+          <button type="button" className="link-button" onClick={onToggle}>
+            {SHOW_LESS}
+          </button>
+        </p>
+      )}
+    </div>
+  );
+}
+
+function FoodPreview({
+  compareRef,
+  onCompare,
+}: {
+  compareRef?: Ref<HTMLButtonElement>;
+  onCompare: () => void;
+}) {
+  const yogurt = FOODS[0];
+
+  return (
+    <div className="food-preview">
+      <svg className="art" viewBox="0 0 112 112" aria-hidden="true">
+        <rect width="112" height="112" rx="20" fill="#FFFDF8" />
+        <ellipse cx="56" cy="62" rx="34" ry="30" fill="#E4D3B4" />
+        <ellipse cx="56" cy="56" rx="32" ry="27" fill="#FFFDF8" />
+        <ellipse cx="56" cy="56" rx="24" ry="19" fill="#FFFFFF" />
+        <path
+          d="M78 34l-20 40"
+          stroke="#B99A6B"
+          strokeWidth="4"
+          strokeLinecap="round"
+        />
+        <ellipse
+          cx="80"
+          cy="31"
+          rx="7"
+          ry="4.5"
+          transform="rotate(-27 80 31)"
+          fill="#C9AC7C"
+        />
+      </svg>
+      <div className="food-text">
+        <p className="food-name">{yogurt.name}</p>
+        <p className="food-portion">{FOOD_PREVIEW_PORTION}</p>
+        <p className="food-amount">
+          <strong>≈ {portionProtein(yogurt)} g protein</strong>
+        </p>
+        <p className="food-foot">
+          <button
+            type="button"
+            className="link-button"
+            ref={compareRef}
+            onClick={onCompare}
+          >
+            {COMPARE_PORTIONS}
+          </button>
+        </p>
+      </div>
+    </div>
   );
 }

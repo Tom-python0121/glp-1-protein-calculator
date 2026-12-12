@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 export default function Disclaimer() {
   return (
     <>
-      <h1>Medical Disclaimer</h1>
-      <p className="lede">
+      <h1 className="page-title">Medical Disclaimer</h1>
+      <p className="static-lede">
         This site is educational. It is not medical advice, it does not assess
         your health, and it does not replace a conversation with a qualified
         clinician or registered dietitian.

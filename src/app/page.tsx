@@ -4,7 +4,7 @@ import Calculator from "@/components/Calculator";
 
 export const metadata: Metadata = {
   description:
-    "Eating smaller portions on a GLP-1 medication? Check a research-based daily protein reference for your body weight.",
+    "See a daily protein reference based on your weight, plus protein in small portions like half a container of Greek yogurt. Free, no sign-up.",
 };
 
 const FAQ_ITEMS = [
@@ -43,59 +43,50 @@ const FAQ_ITEMS = [
 export default function Home() {
   return (
     <>
-      <h1>GLP-1 Protein Calculator</h1>
-      <p className="site-banner" role="note">
-        Educational reference only. This tool applies one level from a published
-        review to the weight you enter. It is not medical advice and has not
-        been reviewed by a medical professional.
-      </p>
-      <p className="lede">
-        Eating smaller portions on a GLP-1 medication? Check a research-based
-        daily protein reference for your body weight.
-      </p>
-
       <Calculator />
 
-      <section className="section" aria-labelledby="limits-heading">
-        <h2 id="limits-heading">What this reference cannot tell you</h2>
-        <p>
-          Using actual body weight may overestimate protein needs in people with
-          overweight or obesity. Individual needs vary, and evidence specific to
-          weight-loss medications remains limited. Discuss an appropriate intake
-          with your clinician or registered dietitian.
-        </p>
-        <p>
-          The six questions above are not a complete medical screening. Answering
-          No to all of them does not confirm that a reference level is safe for
-          you.
-        </p>
-      </section>
-
-      <section className="section" aria-labelledby="faq-heading">
-        <h2 id="faq-heading">Questions people ask</h2>
-        {FAQ_ITEMS.map((item) => (
-          <div className="faq-item" key={item.question}>
-            <h3>{item.question}</h3>
-            <p>{item.answer}</p>
+      <div className="lower">
+        <div className="lower-row">
+          <div>
+            <h2>How this works</h2>
+            <p>
+              Enter your weight and answer six questions. If the reference fits
+              your situation, the page shows a daily protein number with the
+              arithmetic and its limits.
+            </p>
+            <p>
+              <Link href="/how-it-works">Read how it works</Link>
+            </p>
           </div>
-        ))}
-      </section>
+          <div>
+            <h2>What the number means</h2>
+            <p>
+              The number applies a reference level from one published review to
+              the weight you enter. It is not a personal requirement or a
+              minimum to meet.
+            </p>
+            <h2>Source and limits</h2>
+            <p>
+              The review discusses adults who are not in an extreme calorie
+              deficit. Evidence specific to weight-loss medications remains
+              limited.
+            </p>
+            <p>
+              <Link href="/how-it-works">About the source</Link>
+            </p>
+          </div>
+        </div>
 
-      <section className="section" aria-labelledby="sources-heading">
-        <h2 id="sources-heading">Where the reference comes from</h2>
-        <p>
-          The reference level comes from a 2024 narrative review of diet and
-          physical activity for people using newer weight-loss medications. It
-          discusses a minimum total protein intake of 1.2 g per kilogram of actual
-          body weight per day, for people who are not in an extreme calorie
-          deficit.
-        </p>
-        <p>
-          The arithmetic, the original wording, and the limits of that source are
-          explained in full on the{" "}
-          <Link href="/how-it-works">how it works</Link> page.
-        </p>
-      </section>
+        <section aria-labelledby="faq-heading">
+          <h2 id="faq-heading">Common questions</h2>
+          {FAQ_ITEMS.map((item) => (
+            <details className="faq-item" key={item.question}>
+              <summary>{item.question}</summary>
+              <p>{item.answer}</p>
+            </details>
+          ))}
+        </section>
+      </div>
     </>
   );
 }

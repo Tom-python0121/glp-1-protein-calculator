@@ -5,11 +5,11 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "GLP-1 Protein Calculator — Weight-Based Reference",
+    default: "GLP-1 Protein Calculator: Daily Reference by Weight",
     template: "%s — GLP-1 Protein Calculator",
   },
   description:
-    "An educational reference tool that explains how a weight-based protein intake level for adults using GLP-1 weight-loss medications is derived, where it comes from, and where it falls short.",
+    "See a daily protein reference based on your weight, plus protein in small portions like half a container of Greek yogurt. Free, no sign-up.",
   openGraph: {
     type: "website",
     siteName: "GLP-1 Protein Calculator",
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f6f8f7",
+  themeColor: "#FAF8F3",
 };
 
 const SITE_LINKS = [
@@ -44,9 +44,27 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </a>
         <header className="site-header">
           <div className="wrap">
-            <Link href="/" className="wordmark">
-              GLP-1 Protein Calculator
+            <Link href="/" className="brand">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.6}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3.5 11h17a8.5 8.5 0 0 1-17 0Z" />
+                <path d="M8 7.5c1.2-1.6 3-2.5 5-2.5" />
+              </svg>
+              Protein Guide
             </Link>
+            <nav className="nav" aria-label="Site">
+              <Link href="/how-it-works">How it works</Link>
+              <Link href="/privacy" className="nav-privacy">
+                Privacy
+              </Link>
+            </nav>
           </div>
         </header>
 
@@ -56,8 +74,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
         <footer className="site-footer">
           <div className="wrap">
-            <nav aria-label="Site">
-              <ul className="site-links">
+            <nav aria-label="Footer">
+              <ul>
                 {SITE_LINKS.map((link) => (
                   <li key={link.href}>
                     <Link href={link.href}>{link.label}</Link>
@@ -65,10 +83,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 ))}
               </ul>
             </nav>
-            <p className="footer-note">
-              Educational reference only. Not medical advice, and not a
-              substitute for care from a qualified clinician.
-            </p>
+            <p>Educational reference only. Not medical advice, and not a substitute for care from a qualified clinician.</p>
           </div>
         </footer>
       </body>

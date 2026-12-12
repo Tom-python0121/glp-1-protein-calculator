@@ -9,6 +9,7 @@ import {
   WEIGHT_LIMITS_KG,
   WEIGHT_LIMITS_LB,
   workingLine,
+  workingLineIsExact,
 } from "../src/lib/protein";
 
 const TOLERANCE = 1e-9;
@@ -225,5 +226,12 @@ describe("Working line", () => {
       const decimals = line.kg.split(".")[1]?.length ?? 0;
       expect(decimals, `${lb} lb shown as ${line.kg}`).toBeLessThanOrEqual(2);
     }
+  });
+
+  it("uses an equals sign only when the kg shown times 1.2 is exactly the grams shown", () => {
+    expect(workingLineIsExact(workingLine("70", "kg", 70))).toBe(true);
+    expect(workingLineIsExact(workingLine("150", "kg", 150))).toBe(true);
+    expect(workingLineIsExact(workingLine("150", "lb", lbToKg(150)))).toBe(false);
+    expect(workingLineIsExact(workingLine("70.5", "kg", 70.5))).toBe(false);
   });
 });

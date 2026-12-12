@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   deriveState,
   emptyAnswers,
+  excludedIndexes,
   invalidMessage,
   isComplete,
   QUESTIONS,
@@ -101,6 +102,13 @@ describe("Referral groups", () => {
       "B",
       "C",
     ]);
+  });
+
+  it("lists every question answered Yes or Not sure, in question order", () => {
+    expect(excludedIndexes(ALL_NO)).toEqual([]);
+    expect(excludedIndexes(emptyAnswers())).toEqual([]);
+    expect(excludedIndexes(["no", "no", null, "no", "unsure", "no"])).toEqual([4]);
+    expect(excludedIndexes(["unsure", "no", "yes", null, "no", "yes"])).toEqual([0, 2, 5]);
   });
 
   it("names the eating disorder referral in its own message", () => {

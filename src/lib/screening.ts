@@ -64,6 +64,12 @@ export function referralsFor(answers: ScreeningAnswers): Referral[] {
   return referrals;
 }
 
+export function excludedIndexes(answers: ScreeningAnswers): number[] {
+  return answers
+    .map((a, i) => (isExcluded(a) ? i : -1))
+    .filter((i) => i >= 0);
+}
+
 export type CalculatorState =
   | { kind: "initial" }
   | { kind: "invalid"; reason: "empty" | "format" | "range" }
@@ -80,7 +86,7 @@ export type CalculatorInput = {
 
 const INVALID_MESSAGES: Record<"empty" | "format" | "range", string> = {
   empty: "Enter your current weight to continue.",
-  format: "Enter a plain number, for example 70 or 154.5.",
+  format: "Enter a number without units, like 154.5.",
   range: `This tool gives a reference only for weights from ${WEIGHT_LIMITS_KG.min} to ${WEIGHT_LIMITS_KG.max} kg (about ${WEIGHT_LIMITS_LB.min} to ${WEIGHT_LIMITS_LB.max} lb). Please ask a doctor or registered dietitian about protein intake for your weight.`,
 };
 

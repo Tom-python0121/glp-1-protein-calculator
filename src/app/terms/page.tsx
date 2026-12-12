@@ -10,8 +10,8 @@ export const metadata: Metadata = {
 export default function Terms() {
   return (
     <>
-      <h1>Terms of Use</h1>
-      <p className="lede">
+      <h1 className="page-title">Terms of Use</h1>
+      <p className="static-lede">
         By using this site you agree to these terms. Read them together with
         the{" "}
         <Link href="/disclaimer">disclaimer</Link> and the{" "}

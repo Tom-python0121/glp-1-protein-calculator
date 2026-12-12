@@ -12,8 +12,8 @@ const CONTACT_EMAIL = "shixijun2021@gmail.com";
 export default function Contact() {
   return (
     <>
-      <h1>Contact</h1>
-      <p className="lede">
+      <h1 className="page-title">Contact</h1>
+      <p className="static-lede">
         To report a mistake on this site or to ask a question about it, write
         to the maintainer at{" "}
         <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.

@@ -6,6 +6,8 @@ The result shows one reference level from a published review (1.2 g per kg of ac
 
 Status (10 December 2026): real results are enabled and deployed. The owner accepted them in a local browser and authorized the push to `main`. A layout revision of the same day (two-step questions, a working line in the result card, the calculator in a card) was accepted by the owner in a local browser on 11 December 2026, and the owner authorized its push to `main`. A further local revision of 11 December 2026 (aimed at the click-through rate: a clearer introduction, share preview tags, an example card and a privacy note beside the weight field, a new name for the first button, a tighter layout for the six questions, and a dark result card) was accepted by the owner in a local browser on 11 December 2026, and the owner authorized its push to `main`. It is deployed on the default Cloudflare Workers address; the live check covered the page source and the style sheet, not the interactive flow. The unit tests (66), lint, type check and static build pass. Requirements and launch gates are in [docs/MVP-requirements-v1.0.md](docs/MVP-requirements-v1.0.md) (in Chinese).
 
+Status (12 December 2026): version 1.1 is committed. It follows the owner's brief ([docs/MVP-requirements-v1.1.md](docs/MVP-requirements-v1.1.md), in Chinese) and a high-fidelity design the owner approved. The unit tests (73), lint, type check and static build pass, and the flows were checked in a browser at 1440, 1280, 390, 360, 320 and landscape widths. The owner accepted version 1.1 in a local browser on 12 December 2026 and authorized its commit. It is not pushed and not on the live address. The live address still serves the click-through revision.
+
 ## Tech stack
 
 - Next.js 16 (App Router) + React 19 + TypeScript
@@ -63,8 +65,8 @@ Accept the site on the default Cloudflare Workers address (`*.workers.dev`) firs
 
 | Path | Content |
 |---|---|
-| `/` | Calculator (weight, then six screening questions, then the reference result with its working line), FAQ, source notes. The first step shows a static example (`150 lb → 82 g/day`, or `70 kg → 84 g/day` when kg is selected) marked `Example only` and a one-line privacy note under the button. |
-| `/how-it-works` | The method, quotes from the source, and limits of use |
+| `/` | Calculator: weight, then six screening questions, then the reference result with its working line. Below the result: a table of protein in three small portions of food, `Review answers` and `Start over`. Further down: how this works, what the number means, the source, and the FAQ. |
+| `/how-it-works` | The arithmetic with worked examples, where the food amounts come from, quotes from the source, and limits of use |
 | `/about` | What this site is and is not |
 | `/contact` | Contact email and what it can and cannot be used for |
 | `/privacy` | Privacy notes, including what the hosting provider (Cloudflare) records |
@@ -77,17 +79,17 @@ Accept the site on the default Cloudflare Workers address (`*.workers.dev`) firs
 src/
   app/            Pages (one route per subdirectory)
   components/     Calculator component
-  lib/            Pure functions: conversion and reference calculation, screening logic
+  lib/            Pure functions: conversion and reference calculation, screening logic, food examples
 tests/            Unit tests
 docs/             Requirements document
 ```
 
 ## Before the site is public
 
-The changes below were accepted by the owner: on 10 December 2026 for the real results, and on 11 December 2026 for the layout revision and the click-through revision. All three are live on the default Cloudflare Workers address:
+The changes below were accepted by the owner: on 10 December 2026 for the real results, and on 11 December 2026 for the layout revision and the click-through revision. All three are live on the default Cloudflare Workers address. Where version 1.1 below replaces a detail, the newer detail is the one in the working copy.
 
 - Real results are enabled: the result card shows the reference amount next to the note required by requirement 5.3.
-- The calculator asks for the weight first and shows the six screening questions only after a valid weight is entered. The result card shows the sum behind the number (for example `150 lb ≈ 68 kg`, then `68 kg × 1.2 = 82 g/day`).
+- The calculator asks for the weight first and shows the six screening questions only after a valid weight is entered. The result card shows the sum behind the number on one line, for example `150 lb ≈ 68 kg · 68 kg × 1.2 ≈ 82 g/day`.
 - Weights outside 45 to 150 kg get a separate message that asks for professional advice and shows no number. This range is a boundary set by the site owner, not a range stated in the review.
 - The screening has a sixth question about eating disorders (current or past history).
 - Click-through revision of 11 December 2026:
@@ -97,10 +99,25 @@ The changes below were accepted by the owner: on 10 December 2026 for the real r
   - The six questions keep their wording, answer options and referral rule. Only the layout is tighter, and the explanations of questions 5 and 6 sit inside a collapsed `Why we ask` disclosure.
   - The result card has a dark green background with white text and is the only dark area on the page.
 
+Version 1.1 (12 December 2026) is committed. It is not pushed and not on the live address. The owner accepted it in a local browser on 12 December 2026.
+
+- Any answer of `Yes` or `Not sure` stops the calculator at once, without the visitor pressing the button. Under the first such question the page shows `This calculator can’t give a reference for these answers. You can stop here.` and the matching referral text. Under each further such question it shows a `See guidance` link that moves to the same text and moves the focus there. While the answers block a result, the page shows no daily amount, no food examples and no button to view the reference. The answers stay editable.
+- The three referral texts (groups A, B and C) are unchanged.
+- The weight field has the label `Your current weight`. The empty message is `Enter your current weight to continue.` and the format message is `Enter a number without units, like 154.5.` Pressing Enter in the field does the same as the first button.
+- If a question is left unanswered, the page lists its number (for example `Answer question 3 before viewing the reference.`), moves the focus to that question and shows `Required. Please choose an answer.` under it. Answers already given are kept.
+- After a result, the focus moves to the heading `Your result`. The six questions collapse into `Review answers`, which can be opened and closed. `Start over` clears the weight, the answers and the result and returns to the weight field. It appears with a result and with a referral.
+- The sum under the result uses `=` only when the kilograms shown, multiplied by 1.2, are exactly the number shown (`70 kg × 1.2 = 84 g/day`). Every other line uses `≈` (`150 lb ≈ 68 kg · 68 kg × 1.2 ≈ 82 g/day`).
+- Food examples. The first step shows one portion, plain nonfat Greek yogurt (half of a 170 g container, about 9 g of protein) with a simple vector drawing of a bowl. `Compare portions` opens a three-row table (yogurt, a hard-boiled egg, edamame) in the same place; `Show less` closes it. After a result the same table stands under the result card. The amounts come from USDA FoodData Central and are fixed: they do not depend on the weight or the answers, and the page says they are not meal targets. The method page lists the record numbers and the sums.
+- Layout and look. From 960 px wide, the first step has two columns: the introduction and the food example on the left, and the white form card on the right. From the six questions on, the page is a single column up to 680 px wide. Below 960 px the order is introduction, notice, form, food, method and limits, then the FAQ. The palette is a paper background, dark green for headings and the button, and an apricot box for referrals instead of an alarm red. The site uses one sans-serif type family. Buttons and the weight field are 52 px high, and the touch target of an answer, a FAQ entry or a link is at least 44 by 44 px.
+- The page title is `GLP-1 Protein Calculator: Daily Reference by Weight`. The description is `See a daily protein reference based on your weight, plus protein in small portions like half a container of Greek yogurt. Free, no sign-up.`
+- The static example card (`Example only`) is removed. The first step no longer shows any daily amount. The arithmetic examples are on the method page.
+
 Still open, and decided separately by the owner:
 
 - The whole site is `noindex` and has no custom domain, canonical URLs or sitemap.
 - Have the terms, privacy and disclaimer pages reviewed by the owner or a legal professional.
+- Version 1.1: the owner has accepted it in a desktop browser. It has not been checked on a real phone. The checks so far used a desktop browser at phone widths; they did not cover a real phone or its on-screen keyboard.
+- Version 1.1: the food picture is a placeholder drawn in the page. The brief asks for a licensed photo or an original illustration, kept as a local file. It has to replace the placeholder before this version goes public.
 
 ## Pre-launch checklist
 
@@ -118,6 +135,11 @@ Still open, and decided separately by the owner:
 - [x] Owner authorizes the commit of the click-through revision (11 December 2026)
 - [x] Owner authorizes the push to `main` that publishes the click-through revision
 - [ ] Check the live click-through revision in a browser, through the two-step flow to the result card (11 December 2026: only the page source and the style sheet were checked)
+- [x] Run the unit tests, lint, type check and build after the version 1.1 changes (12 December 2026: 73 tests pass, lint has 0 errors, type check and build pass)
+- [x] Owner accepts version 1.1 in a local browser (12 December 2026)
+- [x] Owner authorizes the commit of version 1.1 (12 December 2026)
+- [ ] Owner authorizes the push to `main` that publishes version 1.1
+- [ ] Check the live version 1.1 in a browser, through the two-step flow to the result card
 
 ## Tests
 
@@ -125,10 +147,11 @@ Still open, and decided separately by the owner:
 npm test
 ```
 
-The tests cover two pure-function modules:
+The tests cover three pure-function modules:
 
 - `src/lib/protein.ts`: exact lb/kg conversion, the supported weight range (45 to 150 kg, both ends included), the reference-level calculation, and the working line shown in the result card
 - `src/lib/screening.ts`: the combination logic of the six screening questions
+- `src/lib/food.ts`: the three food examples, their portions and their protein amounts
 
 Interaction in the calculator component (validation messages, referrals, the result card, focus management) is verified by hand in a browser and has no automated tests.
 

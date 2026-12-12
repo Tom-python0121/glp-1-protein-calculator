@@ -70,6 +70,11 @@ export function workingLine(rawWeight: string, unit: Unit, kg: number): WorkingL
   return { entered: `${Number(rawWeight)} ${unit}`, kg: shownKg, grams };
 }
 
+// "=" only when the kg shown times 1.2 is the grams shown; a line that needs rounding shows "≈"
+export function workingLineIsExact(line: WorkingLine): boolean {
+  return Math.abs(referenceGrams(Number(line.kg)) - line.grams) < 1e-9;
+}
+
 export const WEIGHT_LIMITS_KG = { min: MIN_WEIGHT_KG, max: MAX_WEIGHT_KG } as const;
 
 // Whole pounds that fall inside the kg limits, so a weight typed from the message is never rejected
