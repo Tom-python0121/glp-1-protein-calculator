@@ -8,7 +8,11 @@ Status (10 December 2026): real results are enabled and deployed. The owner acce
 
 Status (12 December 2026): version 1.1 is committed. It follows the owner's brief ([docs/MVP-requirements-v1.1.md](docs/MVP-requirements-v1.1.md), in Chinese) and a high-fidelity design the owner approved. The unit tests (73), lint, type check and static build pass, and the flows were checked in a browser at 1440, 1280, 390, 360, 320 and landscape widths. The owner accepted version 1.1 in a local browser on 12 December 2026 and authorized its commit, then authorized its push to `main`. It is live on the default Cloudflare Workers address. The live check covered the page source, the style sheet, the other pages and the full flow in a desktop browser at 1280, 390, 360 and 320 px. A real phone was not checked.
 
-Local change (13 December 2026, committed, not pushed): the placeholder drawing beside the food example is replaced by a licensed flat illustration of a yogurt cup and a spoon, stored as a local file (`public/greek-yogurt.webp`). It is a decorative image: the alt text is empty and the food name, the portion and the amount stay in text. The picture is the same local file in every state, and the page makes no request for an image that depends on the weight or the answers. Checked locally in a desktop browser at 1280, 390, 360 and 320 px: the picture is 112 px wide from 960 px and 64 px below that, the page has no horizontal scroll, the text keeps its place when the picture does not load, and the food table, the referral and `Start over` work as before. Lint, type check, the static build and the 73 unit tests pass.
+Change (13 December 2026, live): the placeholder drawing beside the food example is replaced by a licensed flat illustration of a yogurt cup and a spoon, stored as a local file (`public/greek-yogurt.webp`). It is a decorative image: the alt text is empty and the food name, the portion and the amount stay in text. The picture is the same local file in every state, and the page makes no request for an image that depends on the weight or the answers. The owner accepted this change in a local browser on 13 December 2026 and authorized its commit, then authorized its push to `main`. It is live on the default Cloudflare Workers address.
+
+Checked locally in a desktop browser at 1280, 390, 360 and 320 px: the picture is 112 px wide from 960 px and 64 px below that, the page has no horizontal scroll, the text keeps its place when the picture does not load, and the food table, the referral and `Start over` work as before. Lint, type check, the static build and the 73 unit tests pass.
+
+The live check covered the page source, the picture file and the full flow in a desktop browser at 1280 and 390 px: the picture shows at 112 px and 64 px, the result, the referral, the food table and `Start over` work, the browser console shows no error or warning, and nothing is written to the address bar, local storage, session storage or cookies. A real phone was not checked.
 
 ## Tech stack
 
@@ -119,7 +123,6 @@ Still open, and decided separately by the owner:
 - The whole site is `noindex` and has no custom domain, canonical URLs or sitemap.
 - Have the terms, privacy and disclaimer pages reviewed by the owner or a legal professional.
 - Version 1.1: the owner has accepted it in a desktop browser. It has not been checked on a real phone. The checks so far used a desktop browser at phone widths; they did not cover a real phone or its on-screen keyboard.
-- Version 1.1: the food picture was a placeholder drawn in the page. On 13 December 2026 it was replaced locally by a licensed illustration kept as a local file, as the brief asks. That change is committed but not pushed yet.
 
 ## Pre-launch checklist
 
