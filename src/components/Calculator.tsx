@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import {
   forwardRef,
@@ -685,26 +686,14 @@ function FoodPreview({
 
   return (
     <div className="food-preview">
-      <svg className="art" viewBox="0 0 112 112" aria-hidden="true">
-        <rect width="112" height="112" rx="20" fill="#FFFDF8" />
-        <ellipse cx="56" cy="62" rx="34" ry="30" fill="#E4D3B4" />
-        <ellipse cx="56" cy="56" rx="32" ry="27" fill="#FFFDF8" />
-        <ellipse cx="56" cy="56" rx="24" ry="19" fill="#FFFFFF" />
-        <path
-          d="M78 34l-20 40"
-          stroke="#B99A6B"
-          strokeWidth="4"
-          strokeLinecap="round"
-        />
-        <ellipse
-          cx="80"
-          cy="31"
-          rx="7"
-          ry="4.5"
-          transform="rotate(-27 80 31)"
-          fill="#C9AC7C"
-        />
-      </svg>
+      <Image
+        className="art"
+        src="/greek-yogurt.webp"
+        alt=""
+        width={224}
+        height={224}
+        unoptimized
+      />
       <div className="food-text">
         <p className="food-name">{yogurt.name}</p>
         <p className="food-portion">{FOOD_PREVIEW_PORTION}</p>
