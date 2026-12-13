@@ -3,6 +3,9 @@
 /*
 !/.gitignore
 !/docs/
+# Requirements documents stay on this computer, every version of them
+/docs/*
+!/docs/.gitkeep
 !/src/
 !/public/
 !/tests/
