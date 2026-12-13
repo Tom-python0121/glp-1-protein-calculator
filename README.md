@@ -14,6 +14,8 @@ Checked locally in a desktop browser at 1280, 390, 360 and 320 px: the picture i
 
 The live check covered the page source, the picture file and the full flow in a desktop browser at 1280 and 390 px: the picture shows at 112 px and 64 px, the result, the referral, the food table and `Start over` work, the browser console shows no error or warning, and nothing is written to the address bar, local storage, session storage or cookies. A real phone was not checked.
 
+Custom domain (13 December 2026): `panvane.com` and `www.panvane.com` are attached to the Worker as custom domains in `wrangler.jsonc`, and the site is also kept on the default Cloudflare Workers address. Cloudflare manages the DNS records and the certificates for both names. The default address was not reachable for about three minutes while the domain was being attached. After the attachment, requests that went straight to Cloudflare returned the site: the home page from `https://panvane.com` and from `https://www.panvane.com`, and `/how-it-works` from `https://www.panvane.com`. Requests from the same computer that went through a proxy did not return the site, because the proxy still resolved both names to the parking servers of the previous provider. The site was not opened in a browser on a network that uses that proxy, and the other pages were not checked. `http://panvane.com` and `http://www.panvane.com` are redirected to the matching HTTPS address (a 301 answer), since the owner turned on Always Use HTTPS in the Cloudflare dashboard on 13 December 2026. The pages were not changed for the domain: the site is still `noindex` and has no canonical URLs and no sitemap.
+
 ## Tech stack
 
 - Next.js 16 (App Router) + React 19 + TypeScript
@@ -65,7 +67,7 @@ The site is deployed as a Worker that serves static assets only. There is no Wor
 
 To check the deployment settings on your own machine without publishing, run `npx wrangler deploy --dry-run` after `npm run build`.
 
-Accept the site on the default Cloudflare Workers address (`*.workers.dev`) first. Do not attach a custom domain before that.
+The site was first accepted on the default Cloudflare Workers address (`*.workers.dev`). On 13 December 2026 the domain `panvane.com`, with `www.panvane.com`, was attached to the Worker as custom domains. Cloudflare creates the DNS records and the certificates for these names when the Worker is deployed, so the zone must be in the same Cloudflare account and there must be no other A, CNAME or AAAA record for these names. Keep `workers_dev` set to `true` in `wrangler.jsonc`; without it, a deployment with custom domains turns the default address off.
 
 ## Pages
 
@@ -119,14 +121,15 @@ Version 1.1 (12 December 2026) is live on the default Cloudflare Workers address
 
 Still open, and decided separately by the owner:
 
-- The whole site is `noindex` and has no custom domain, canonical URLs or sitemap.
+- The whole site is `noindex` and has no canonical URLs and no sitemap.
 - Have the terms, privacy and disclaimer pages reviewed by the owner or a legal professional.
 - Version 1.1: the owner has accepted it in a desktop browser. It has not been checked on a real phone. The checks so far used a desktop browser at phone widths; they did not cover a real phone or its on-screen keyboard.
 
 ## Pre-launch checklist
 
 - [x] Contact email (`src/app/contact/page.tsx`)
-- [ ] Custom domain, plus canonical URLs and a sitemap for every page
+- [x] Custom domain (`panvane.com` and `www.panvane.com`, 13 December 2026)
+- [ ] Canonical URLs and a sitemap for every page
 - [ ] Change `robots` to allow indexing and submit the site to Google Search Console
 - [x] Name the hosting provider and link its privacy policy on the privacy page
 - [ ] Have the terms, privacy and disclaimer pages reviewed by the owner or a legal professional

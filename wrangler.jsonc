@@ -2,9 +2,20 @@
 {
 	"name": "glp-1-protein-calculator",
 	"compatibility_date": "2026-12-08",
+	"workers_dev": true,
 	"assets": {
 		"directory": "./out",
 		"not_found_handling": "404-page",
 		"html_handling": "auto-trailing-slash"
-	}
+	},
+	"routes": [
+		{
+			"pattern": "panvane.com",
+			"custom_domain": true
+		},
+		{
+			"pattern": "www.panvane.com",
+			"custom_domain": true
+		}
+	]
 }
