@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Privacy",
+  alternates: { canonical: "/privacy" },
+  openGraph: { url: "/privacy" },
   description:
     "What the GLP-1 Protein Calculator does with the weight and answers you enter, what the hosting provider records, and what this site does not do with data.",
 };
@@ -86,14 +88,37 @@ export default function Privacy() {
         </div>
       </section>
 
+      <section className="section" aria-labelledby="stats-heading">
+        <h2 id="stats-heading">Visit statistics</h2>
+        <div className="prose">
+          <p>
+            The pages on panvane.com load a small script from Cloudflare, the
+            company that hosts this site. It is Cloudflare Web Analytics, and it
+            lets the site owner see how many people visit and which pages they
+            open. On each visit it records the address of the page, the time of
+            the visit, the country the request came from, the type of device,
+            the browser and operating system, and how long the page took to
+            load. On each visit it also sets one cookie, named{" "}
+            <code>_tccl_visitor</code>, which lasts one year and lets Cloudflare
+            tell one visitor from another.
+          </p>
+          <p>
+            This script never receives your weight or your answers. You cannot
+            turn it off in the page, but you can block it with a browser
+            extension, and the calculator works without it.
+          </p>
+        </div>
+      </section>
+
       <section className="section" aria-labelledby="not-heading">
         <h2 id="not-heading">What this site does not do</h2>
         <div className="prose">
           <p>
             This site does not use Google Analytics or any other analytics or
-            advertising service. It does not load third-party fonts, does not
-            show ads, and does not set its own tracking cookies. It does not
-            ask for an email address and does not send newsletters.
+            advertising service apart from Cloudflare Web Analytics. It does not
+            load third-party fonts, does not show ads, and does not set any
+            cookie of its own. It does not ask for an email address and does not
+            send newsletters.
           </p>
           <p>
             This is a description of what the site does today. If you write to
