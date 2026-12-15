@@ -102,13 +102,6 @@ export default function Privacy() {
             does not use cookies.
           </p>
           <p>
-            Cloudflare, the hosting company, sets one cookie of its own on this
-            site. It is named <code>_tccl_visitor</code>, lasts one year, and is
-            not part of the visit statistics. It is set by Cloudflare{"'"}s
-            network, not by the calculator and not by the statistics script.
-            Blocking the statistics script does not remove it.
-          </p>
-          <p>
             This script never receives your weight or your answers. You cannot
             turn it off in the page, but you can block it with a browser
             extension, and the calculator works without it.
