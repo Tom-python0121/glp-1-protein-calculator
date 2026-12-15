@@ -50,6 +50,12 @@ export default function Terms() {
             promote a product.
           </p>
           <p>
+            The text and the code of this site belong to the operator. The
+            research it cites and the picture on the food example are not the
+            operator’s: the review is published under a CC BY 4.0 license,
+            and the picture is used under a license from its maker.
+          </p>
+          <p>
             The site is not intended for people under 19. It is not intended for
             commercial use, and you may not sell access to it or scrape it for
             resale.
