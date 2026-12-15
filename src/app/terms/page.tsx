@@ -3,6 +3,8 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Terms",
+  alternates: { canonical: "/terms" },
+  openGraph: { url: "/terms" },
   description:
     "The conditions for using the GLP-1 Protein Calculator: what you may do with it, what it is provided for, and what its operator is and is not responsible for.",
 };
@@ -84,7 +86,7 @@ export default function Terms() {
             <Link href="/contact">contact</Link> page explains how to reach the
             operator.
           </p>
-          <p>Last updated: 9 December 2026.</p>
+          <p>Last updated: 15 December 2026.</p>
         </div>
       </section>
     </>

@@ -3,6 +3,8 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Contact",
+  alternates: { canonical: "/contact" },
+  openGraph: { url: "/contact" },
   description:
     "How to reach the maintainer of the GLP-1 Protein Calculator, and what this contact address can and cannot be used for.",
 };

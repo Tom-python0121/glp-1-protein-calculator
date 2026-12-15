@@ -3,6 +3,8 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "How It Works",
+  alternates: { canonical: "/how-it-works" },
+  openGraph: { url: "/how-it-works" },
   description:
     "How the weight-based protein reference is derived: the arithmetic, the published review it comes from, the exact wording of the source, and the limits of the evidence.",
 };

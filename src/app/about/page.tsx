@@ -3,6 +3,8 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "About",
+  alternates: { canonical: "/about" },
+  openGraph: { url: "/about" },
   description:
     "Who built the GLP-1 Protein Calculator, why it exists, what it does not do, and how its content is checked.",
 };

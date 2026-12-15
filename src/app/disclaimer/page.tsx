@@ -3,6 +3,8 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Disclaimer",
+  alternates: { canonical: "/disclaimer" },
+  openGraph: { url: "/disclaimer" },
   description:
     "The GLP-1 Protein Calculator is an educational reference. It is not medical advice and does not replace care from a qualified clinician or registered dietitian.",
 };
@@ -31,6 +33,10 @@ export default function Disclaimer() {
             Do not use this site to start, stop, or change a medication, a diet,
             or a treatment. Decisions like these belong with a clinician or
             registered dietitian who knows your medical history.
+          </p>
+          <p>
+            This site is not intended for people under 19. The calculator turns
+            away anyone who answers that they are under 19.
           </p>
         </div>
       </section>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://panvane.com"),
   title: {
     default: "GLP-1 Protein Calculator: Daily Reference by Weight",
     template: "%s — GLP-1 Protein Calculator",
@@ -13,10 +14,6 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "GLP-1 Protein Calculator",
-  },
-  robots: {
-    index: false,
-    follow: false,
   },
 };
 

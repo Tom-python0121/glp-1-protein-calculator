@@ -30,8 +30,8 @@ export default function Privacy() {
           <ul>
             <li>The calculator does not send your entries anywhere.</li>
             <li>
-              It does not write cookies, local storage, session storage, or the
-              address bar.
+              The calculator itself does not write cookies, local storage,
+              session storage, or the address bar.
             </li>
             <li>
               It does not include your entries in error reports or in usage
@@ -98,9 +98,15 @@ export default function Privacy() {
             open. On each visit it records the address of the page, the time of
             the visit, the country the request came from, the type of device,
             the browser and operating system, and how long the page took to
-            load. On each visit it also sets one cookie, named{" "}
-            <code>_tccl_visitor</code>, which lasts one year and lets Cloudflare
-            tell one visitor from another.
+            load. The script itself does not store anything in the browser and
+            does not use cookies.
+          </p>
+          <p>
+            Cloudflare, the hosting company, sets one cookie of its own on this
+            site. It is named <code>_tccl_visitor</code>, lasts one year, and is
+            not part of the visit statistics. It is set by Cloudflare{"'"}s
+            network, not by the calculator and not by the statistics script.
+            Blocking the statistics script does not remove it.
           </p>
           <p>
             This script never receives your weight or your answers. You cannot
@@ -127,6 +133,7 @@ export default function Privacy() {
             personal or health information in it. If what the site does
             changes, this page will be updated first.
           </p>
+          <p>Last updated: 15 December 2026.</p>
         </div>
       </section>
     </>
