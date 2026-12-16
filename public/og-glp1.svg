@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#FAF8F3"/>
+  <rect x="48" y="48" width="1104" height="534" rx="32" fill="#12332f"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="100" y="120" font-size="24" letter-spacing="3" fill="#e8c89a">PANVANE / PROTEIN GUIDE</text>
+    <text x="100" y="220" font-size="64" font-weight="700" fill="#ffffff">GLP-1 Protein</text>
+    <text x="100" y="296" font-size="64" font-weight="700" fill="#ffffff">Calculator</text>
+    <text x="100" y="365" font-size="28" fill="#e0e9e6">A daily reference. Small-portion food examples.</text>
+    <rect x="100" y="411" width="362" height="58" rx="29" fill="#e8c89a"/>
+    <text x="129" y="449" font-size="24" font-weight="700" fill="#12332f">Free. No sign-up needed.</text>
+    <text x="100" y="535" font-size="20" fill="#c1d2cc">Educational reference only. Not medical advice.</text>
+  </g>
+  <g transform="translate(865 185)" fill="none" stroke="#e8c89a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0 100h190a95 95 0 0 1-190 0Z"/>
+    <path d="M47 61c18-25 43-37 70-37"/>
+    <path d="M25 215h140" opacity=".45"/>
+  </g>
+</svg>

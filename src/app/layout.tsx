@@ -17,6 +17,11 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "GLP-1 Protein Calculator",
+    images: [{ url: "/og-glp1.png", width: 1200, height: 630, alt: "GLP-1 Protein Calculator — daily reference and small-portion food examples" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: [{ url: "/og-glp1.png", alt: "GLP-1 Protein Calculator — daily reference and small-portion food examples" }],
   },
 };
 
