@@ -5,6 +5,9 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://panvane.com"),
+  other: {
+    "google-site-verification": "FZVOR9fomcEgnGG_ySnReCg9WlkxeDA_lrx-u3q6yq0",
+  },
   title: {
     default: "GLP-1 Protein Calculator: Daily Reference by Weight",
     template: "%s — GLP-1 Protein Calculator",
