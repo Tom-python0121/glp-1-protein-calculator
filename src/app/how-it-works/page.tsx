@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FOODS, portionProtein } from "@/lib/food";
 
 export const metadata: Metadata = {
   title: "How It Works",
@@ -78,7 +79,7 @@ export default function HowItWorks() {
             nearest gram.
           </p>
           <table>
-            <caption>Protein in the three food examples</caption>
+            <caption>Protein in the twelve food examples</caption>
             <thead>
               <tr>
                 <th scope="col">Food and portion</th>
@@ -88,24 +89,18 @@ export default function HowItWorks() {
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>Egg, 1 large (50 g)</td>
-                <td>12.58 g</td>
-                <td className="sum">12.58 &times; 0.5</td>
-                <td>&asymp; 6 g</td>
-              </tr>
-              <tr>
-                <td>Plain nonfat Greek yogurt, half of a 170 g container (85 g)</td>
-                <td>10.19 g</td>
-                <td className="sum">10.19 &times; 0.85</td>
-                <td>&asymp; 9 g</td>
-              </tr>
-              <tr>
-                <td>Edamame, half a cup, shelled (77.5 g)</td>
-                <td>11.91 g</td>
-                <td className="sum">11.91 &times; 0.775</td>
-                <td>&asymp; 9 g</td>
-              </tr>
+              {FOODS.map((food) => (
+                <tr key={food.id}>
+                  <td>
+                    {food.name}, {food.portion}
+                  </td>
+                  <td>{food.proteinPer100g} g</td>
+                  <td className="sum">
+                    {food.proteinPer100g} &times; {food.portionGrams / 100}
+                  </td>
+                  <td>&asymp; {portionProtein(food)} g</td>
+                </tr>
+              ))}
             </tbody>
           </table>
           <p>
@@ -115,9 +110,37 @@ export default function HowItWorks() {
             the half.
           </p>
           <p>
+            The chicken, salmon, tuna and tofu portions are small portions we
+            chose. They are not the portion sizes listed in the USDA records.
+            The soymilk entry covers original and vanilla varieties. Tofu sold
+            as soft, firm or extra firm varies between brands, so the tofu
+            portion is given in grams only. The foods are examples. They do
+            not add up to a full day of eating.
+          </p>
+          <p>
             Amounts vary by brand and portion. Check the label on your food.
-            The three entries are USDA FoodData Central records 173424 (egg),
-            170894 (yogurt) and 168411 (edamame).
+            The entries are USDA FoodData Central records:{" "}
+            {FOODS.map((food) => `${food.usdaId} (${food.name})`).join(", ")}.
+          </p>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="split-heading">
+        <h2 id="split-heading">How the feeding example is worked out</h2>
+        <div className="prose">
+          <p>
+            Under the result, the page shows the reference divided by four and
+            rounded to the nearest gram, for morning, midday, afternoon and
+            evening. The four rounded amounts can add up to a slightly
+            different figure from the reference. For 45 kg the reference is 54
+            g and the four amounts add up to 56 g.
+          </p>
+          <p>
+            The food example that can be opened below is fixed. It is worked
+            out for a 70 kg adult, whose reference is 84 g a day. Each row uses
+            the protein per 100 g of its foods, multiplied by the grams shown,
+            and is rounded to the nearest gram. The four rows add up to about
+            82 g. It is not a full day of eating.
           </p>
         </div>
       </section>

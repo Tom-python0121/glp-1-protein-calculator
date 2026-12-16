@@ -22,6 +22,8 @@ Keyword path (14 December 2026): `/glp-1-protein-calculator` is a page of its ow
 
 Terms page (15 December 2026): the terms page did not say who owns the site. A paragraph in "How you may use it" now says that the text and the code of the site belong to the operator. It also says that the cited research and the picture beside the food example are not the operator's: the review is published under a CC BY 4.0 license, and the picture is used under a license from its maker. The owner asked for this paragraph and authorized its commit (`443e254`) and its push to `main` on 15 December 2026. Checked live after the push: the "How you may use it" section at `https://panvane.com/terms` shows the new paragraph, and all eight pages of the site answer 200.
 
+Change (16 December 2026, accepted locally, not pushed): a split example stands between the result card and the food table. Its first layer is shown by default: the reference divided by four and rounded to the nearest gram, for morning, midday, afternoon and evening, each row written as "about N g". Its second layer is closed by default: a fixed food example for a 70 kg adult (about 82 g of protein), with one row per feeding. The four rounded amounts can add up to a slightly different figure from the reference (45 kg: reference 54 g, four amounts 56 g). The food list grows from three to twelve foods in three groups (small solid portions, soft scoopable foods, drink options). `scripts/check-food-data.mjs` (`npm run check:food`) compares the protein per 100 g of every entry with USDA FoodData Central; it needs `USDA_API_KEY` in the environment and checks nothing without it. The method page has a new section on how the feeding example is worked out. Checked locally on 16 December 2026: the unit tests (83), lint, type check and the static build pass; all twelve entries match USDA FoodData Central. In a desktop browser at 1280 and 375 px the full flow (weight, six questions, result, split example, food table, `Start over`) works for 45, 70 and 84 kg, and the console shows no error or warning. A real phone was not checked. The owner accepted this change locally on 16 December 2026 and authorized its commit. It is not pushed, so the live site still shows the previous version.
+
 ## Tech stack
 
 - Next.js 16 (App Router) + React 19 + TypeScript
@@ -79,9 +81,9 @@ The site was first accepted on the default Cloudflare Workers address (`*.worker
 
 | Path | Content |
 |---|---|
-| `/` | Calculator: weight, then six screening questions, then the reference result with its working line. Below the result: a table of protein in three small portions of food, `Review answers` and `Start over`. Further down: how this works, what the number means, the source, and the FAQ. |
+| `/` | Calculator: weight, then six screening questions, then the reference result with its working line. Below the result: an example of spreading the reference over four feedings, a table of protein in twelve small portions of food in three groups, `Review answers` and `Start over`. Further down: how this works, what the number means, the source, and the FAQ. |
 | `/glp-1-protein-calculator` | The same calculator and the same text as `/`, under an address that contains the search term. Its page title is `Daily Protein Reference — GLP-1 Protein Calculator`, and it has its own description. It has no canonical URL, like every other page. |
-| `/how-it-works` | The arithmetic with worked examples, where the food amounts come from, quotes from the source, and limits of use |
+| `/how-it-works` | The arithmetic with worked examples, where the food amounts come from, how the feeding example is worked out, quotes from the source, and limits of use |
 | `/about` | What this site is and is not |
 | `/contact` | Contact email and what it can and cannot be used for |
 | `/privacy` | Privacy notes, including what the hosting provider (Cloudflare) records and the visit statistics that Cloudflare adds on `panvane.com` |
@@ -94,7 +96,7 @@ The site was first accepted on the default Cloudflare Workers address (`*.worker
 src/
   app/            Pages (one route per subdirectory)
   components/     Calculator component
-  lib/            Pure functions: conversion and reference calculation, screening logic, food examples
+  lib/            Pure functions: conversion and reference calculation, screening logic, food examples, the split example
 tests/            Unit tests
 ```
 
@@ -121,7 +123,7 @@ Version 1.1 (12 December 2026) is live on the default Cloudflare Workers address
 - If a question is left unanswered, the page lists its number (for example `Answer question 3 before viewing the reference.`), moves the focus to that question and shows `Required. Please choose an answer.` under it. Answers already given are kept.
 - After a result, the focus moves to the heading `Your result`. The six questions collapse into `Review answers`, which can be opened and closed. `Start over` clears the weight, the answers and the result and returns to the weight field. It appears with a result and with a referral.
 - The sum under the result uses `=` only when the kilograms shown, multiplied by 1.2, are exactly the number shown (`70 kg × 1.2 = 84 g/day`). Every other line uses `≈` (`150 lb ≈ 68 kg · 68 kg × 1.2 ≈ 82 g/day`).
-- Food examples. The first step shows one portion, plain nonfat Greek yogurt (half of a 170 g container, about 9 g of protein) with a small flat illustration of a yogurt cup and a spoon, a licensed picture kept as a local file (since 13 December 2026). `Compare portions` opens a three-row table (yogurt, a hard-boiled egg, edamame) in the same place; `Show less` closes it. After a result the same table stands under the result card. The amounts come from USDA FoodData Central and are fixed: they do not depend on the weight or the answers, and the page says they are not meal targets. The method page lists the record numbers and the sums.
+- Food examples. The first step shows one portion, plain nonfat Greek yogurt (half of a 170 g container, about 9 g of protein) with a small flat illustration of a yogurt cup and a spoon, a licensed picture kept as a local file (since 13 December 2026). `Compare portions` opens a table of twelve foods in three groups (solid, soft, drink) in the same place; `Show less` closes it. After a result the same table stands under the result card. The amounts come from USDA FoodData Central and are fixed: they do not depend on the weight or the answers, and the page says they are not meal targets. The method page lists the record numbers and the sums.
 - Layout and look. From 960 px wide, the first step has two columns: the introduction and the food example on the left, and the white form card on the right. From the six questions on, the page is a single column up to 680 px wide. Below 960 px the order is introduction, notice, form, food, method and limits, then the FAQ. The palette is a paper background, dark green for headings and the button, and an apricot box for referrals instead of an alarm red. The site uses one sans-serif type family. Buttons and the weight field are 52 px high, and the touch target of an answer, a FAQ entry or a link is at least 44 by 44 px.
 - The page title is `GLP-1 Protein Calculator: Daily Reference by Weight`. The description is `See a daily protein reference based on your weight, plus protein in small portions like half a container of Greek yogurt. Free, no sign-up.`
 - The static example card (`Example only`) is removed. The first step no longer shows any daily amount. The arithmetic examples are on the method page.
@@ -160,13 +162,20 @@ Still open, and decided separately by the owner:
 npm test
 ```
 
-The tests cover three pure-function modules:
+The tests cover four pure-function modules:
 
 - `src/lib/protein.ts`: exact lb/kg conversion, the supported weight range (45 to 150 kg, both ends included), the reference-level calculation, and the working line shown in the result card
 - `src/lib/screening.ts`: the combination logic of the six screening questions
-- `src/lib/food.ts`: the three food examples, their portions and their protein amounts
+- `src/lib/food.ts`: the twelve food examples, their groups, their portions and their protein amounts
+- `src/lib/split.ts`: the four even feedings and the fixed food example for a 70 kg adult
 
 Interaction in the calculator component (validation messages, referrals, the result card, focus management) is verified by hand in a browser and has no automated tests.
+
+The food list can be compared with USDA FoodData Central. It needs a key for the USDA API in the environment variable `USDA_API_KEY`; the key is not stored in this repository.
+
+```bash
+npm run check:food
+```
 
 ## About the repository root
 

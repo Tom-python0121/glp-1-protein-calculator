@@ -24,24 +24,38 @@ import {
   type Answer,
 } from "@/lib/screening";
 import {
+  formatDisplayGrams,
   formatWeightInput,
   parseWeight,
+  referenceGrams,
   workingLine,
   workingLineIsExact,
   type Unit,
   type WorkingLine,
 } from "@/lib/protein";
 import {
+  FOOD_ALLERGY_NOTE,
+  FOOD_GROUPS,
   FOODS,
   FOOD_NOTE,
   FOOD_PREVIEW_PORTION,
+  FOOD_SOYMILK_NOTE,
   FOOD_SOURCE,
   FOOD_SOURCE_LABEL,
   FOOD_SOURCE_URL,
   FOOD_SUB,
   FOOD_TITLE,
+  foodById,
   portionProtein,
 } from "@/lib/food";
+import {
+  FEEDINGS,
+  FOOD_EXAMPLE,
+  FOOD_EXAMPLE_WEIGHT_KG,
+  evenSplit,
+  foodExampleTotal,
+  shownFeedingExample,
+} from "@/lib/split";
 
 const UNIT_OPTIONS: ReadonlyArray<{ value: Unit; label: string }> = [
   { value: "lb", label: "lb" },
@@ -310,6 +324,7 @@ export default function Calculator() {
                 unit={unit}
                 below={
                   <>
+                    <SplitExample line={line} />
                     <FoodTable />
                     <div className="result-actions">
                       <button
@@ -617,6 +632,70 @@ const ResultCard = forwardRef<HTMLHeadingElement, ResultCardProps>(
   },
 );
 
+const SPLIT_TITLE = "One way to spread it through the day";
+const SPLIT_INTRO =
+  "This is an example, not a plan you have to follow. The review suggests spreading protein roughly evenly across the day. Four feedings is just an example, so adjust it to fit your own routine.";
+const SPLIT_NOTE =
+  "Each feeding is about the same, and that is only one way to do it. These numbers are not amounts you have to finish at every meal.";
+const FOOD_EXAMPLE_TOTAL = Math.round(foodExampleTotal());
+const FOOD_EXAMPLE_LABEL = `See a food example for a ${FOOD_EXAMPLE_WEIGHT_KG} kg adult (about ${FOOD_EXAMPLE_TOTAL} g of protein)`;
+const FOOD_EXAMPLE_INTRO = `This example adds up to about ${FOOD_EXAMPLE_TOTAL} g of protein. It is for a ${FOOD_EXAMPLE_WEIGHT_KG} kg adult, whose reference is ${formatDisplayGrams(referenceGrams(FOOD_EXAMPLE_WEIGHT_KG))} g a day. It shows how foods can be spread through the day. It is not a full day of eating.`;
+const FOOD_EXAMPLE_NOTE =
+  "If you have nausea or vomiting, or you are not sure how to eat, talk to your doctor or a registered dietitian.";
+
+function SplitExample({ line }: { line: WorkingLine }) {
+  return (
+    <div className="split-example">
+      <h2>{SPLIT_TITLE}</h2>
+      <p>{SPLIT_INTRO}</p>
+      <table className="even-split">
+        <thead>
+          <tr>
+            <th scope="col">Feeding</th>
+            <th scope="col" className="num">
+              Protein
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {FEEDINGS.map((feeding) => (
+            <tr key={feeding}>
+              <td>{feeding}</td>
+              <td className="num">about {evenSplit(line.grams)} g</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>{SPLIT_NOTE}</p>
+      <details>
+        <summary>{FOOD_EXAMPLE_LABEL}</summary>
+        <p>{FOOD_EXAMPLE_INTRO}</p>
+        <table className="food-example">
+          <thead>
+            <tr>
+              <th scope="col">Feeding</th>
+              <th scope="col" className="num">
+                Protein
+              </th>
+              <th scope="col">Food</th>
+            </tr>
+          </thead>
+          <tbody>
+            {FOOD_EXAMPLE.map((row) => (
+              <tr key={row.feeding}>
+                <td className="feeding">{row.feeding}</td>
+                <td className="num">about {shownFeedingExample(row)} g</td>
+                <td>{row.text}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p>{FOOD_EXAMPLE_NOTE}</p>
+      </details>
+    </div>
+  );
+}
+
 function FoodTable({
   titleRef,
   onToggle,
@@ -630,34 +709,43 @@ function FoodTable({
         {FOOD_TITLE}
       </h2>
       <p className="sub">{FOOD_SUB}</p>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Food</th>
-            <th scope="col">Portion</th>
-            <th scope="col" className="num">
-              Protein
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {FOODS.map((food) => (
-            <tr key={food.id}>
-              <td className="food">{food.name}</td>
-              <td className="portion-cell">
-                <span className="portion">{food.portion}</span>
-                {food.extra && <span className="extra">{food.extra}</span>}
-              </td>
-              <td className="num">
-                ≈ {portionProtein(food)} g
-                <span className="mobile-unit"> protein</span>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {FOOD_GROUPS.map((group) => (
+        <section className="group" key={group.key}>
+          <h3>{group.title}</h3>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Food</th>
+                <th scope="col">Portion</th>
+                <th scope="col" className="num">
+                  Protein
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {FOODS.filter((food) => food.group === group.key).map((food) => (
+                <tr key={food.id}>
+                  <td className="food">{food.name}</td>
+                  <td className="portion-cell">
+                    <span className="portion">{food.portion}</span>
+                    {food.extra && <span className="extra">{food.extra}</span>}
+                  </td>
+                  <td className="num">
+                    ≈ {portionProtein(food)} g
+                    <span className="mobile-unit"> protein</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      ))}
       <p className="note">
         {FOOD_NOTE}
+        <br />
+        {FOOD_SOYMILK_NOTE}
+        <br />
+        {FOOD_ALLERGY_NOTE}
         <br />
         {FOOD_SOURCE_LABEL}
         <a href={FOOD_SOURCE_URL} target="_blank" rel="noopener noreferrer">
@@ -682,7 +770,7 @@ function FoodPreview({
   compareRef?: Ref<HTMLButtonElement>;
   onCompare: () => void;
 }) {
-  const yogurt = FOODS[0];
+  const yogurt = foodById("yogurt");
 
   return (
     <div className="food-preview">
