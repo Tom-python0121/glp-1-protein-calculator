@@ -188,4 +188,4 @@ The content source is this open-access review (CC BY 4.0):
 
 Grosicki GJ, Dhurandhar NV, Unick JL, Arent SM, Thomas JG, Lofton H, Shepherd MC, Kiel J, Coleman C, Jonnalagadda SS. *Sculpting Success: The Importance of Diet and Physical Activity to Support Skeletal Muscle Health during Weight Loss with New Generation Anti-Obesity Medications.* Current Developments in Nutrition. 2024;8(11):104486. DOI [10.1016/j.cdnut.2024.104486](https://doi.org/10.1016/j.cdnut.2024.104486).
 
-No open-source license has been chosen for the code yet.
+The code is licensed under the MIT License (see `LICENSE`). This covers the code only: the site text, the cited review (CC BY 4.0) and the licensed picture are not covered by it.
